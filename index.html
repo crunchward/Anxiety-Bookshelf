@@ -655,6 +655,11 @@ function lamps4(){let n=0;for(const b of orns){if(b.mode==='away'||!b.lamp||n>3)
 const FURH='n31(P*vec3(46.,10.,46.))*.6+n31(P*vec3(90.,20.,90.)+3.)*.4',FURL='float rm=pow(1.-max(dot(normal,normalize(vViewPosition)),0.),2.2);reflectedLight.directDiffuse+=diffuseColor.rgb*rm*.34;reflectedLight.directSpecular*=.15;';
 const SKIN={
 desk:['vec4 pk=plank(vOp.xz,max(fwidth(vOp.z),fwidth(vOp.x)*.2));{float k=pk.x;vec3 d0=vec3(.0105,.0056,.0032),d1=vec3(.056,.0265,.0125),d2=vec3(.150,.077,.036);diffuseColor.rgb=(k<.5?mix(d0,d1,k*2.):mix(d1,d2,k*2.-1.))*mix(.3,1.,pk.y);}','pk.w*.35-(1.-pk.y)*.12','.007'],
+knitr:['{vec2 q=vec2(atan(vOp.z,vOp.x)*3.5,vOp.y*12.);q.y+=abs(fract(q.x)-.5)*1.25;float lx=.5-abs(fract(q.x)-.5),ly=abs(fract(q.y)-.5),fd=1.-smoothstep(.22,.6,max(fwidth(vOp.x)+fwidth(vOp.y)+fwidth(vOp.z),0.)*13.),st=mix(.72,smoothstep(.0,.24,lx)*smoothstep(.0,.36,ly),fd),fz=f31(vOp*26.);diffuseColor.rgb*=(.6+st*.46)*(.8+fz*.36);}','smoothstep(0.,.2,.5-abs(fract(atan(P.z,P.x)*3.5)-.5))*smoothstep(0.,.3,abs(fract(P.y*12.+abs(fract(atan(P.z,P.x)*3.5)-.5)*1.25)-.5))','.012',FURL],
+knitz:['{vec2 q=vec2(atan(vOp.y,vOp.x)*2.55,vOp.z*9.);q.y+=abs(fract(q.x)-.5)*1.25;float lx=.5-abs(fract(q.x)-.5),ly=abs(fract(q.y)-.5),fd=1.-smoothstep(.22,.6,max(fwidth(vOp.x)+fwidth(vOp.y)+fwidth(vOp.z),0.)*13.),st=mix(.72,smoothstep(.0,.24,lx)*smoothstep(.0,.36,ly),fd),fz=f31(vOp*26.);diffuseColor.rgb*=(.6+st*.46)*(.8+fz*.36);}','smoothstep(0.,.2,.5-abs(fract(atan(P.y,P.x)*2.55)-.5))*smoothstep(0.,.3,abs(fract(P.z*9.+abs(fract(atan(P.y,P.x)*2.55)-.5)*1.25)-.5))','.012',FURL],
+stitch:['{vec2 q=vec2(vOp.x*13.,vOp.y*12.);q.y+=abs(fract(q.x)-.5)*1.25;float lx=.5-abs(fract(q.x)-.5),ly=abs(fract(q.y)-.5),fd=1.-smoothstep(.22,.6,max(fwidth(vOp.x)+fwidth(vOp.y)+fwidth(vOp.z),0.)*13.),st=mix(.72,smoothstep(.0,.24,lx)*smoothstep(.0,.36,ly),fd),fz=f31(vOp*26.);diffuseColor.rgb*=(.6+st*.46)*(.8+fz*.36);}','smoothstep(0.,.2,.5-abs(fract(P.x*13.)-.5))*smoothstep(0.,.3,abs(fract(P.y*12.+abs(fract(P.x*13.)-.5)*1.25)-.5))','.012',FURL],
+cord:['{float an=atan(vOp.z,vOp.x),rb=.5+.5*sin(an*34.),a=f31(vOp*4.);diffuseColor.rgb*=(.5+rb*.62)*(.84+a*.32);}','(.5+.5*sin(atan(P.z,P.x)*34.))*1.','.022',FURL],
+knit:['{float an=atan(vOp.y,length(vOp.xz)-.3),ar=atan(vOp.z,vOp.x),st=.5+.5*sin(ar*46.+sin(an*5.)*1.6);diffuseColor.rgb*=.55+st*.6;}','(.5+.5*sin(atan(P.z,P.x)*46.+sin(atan(P.y,length(P.xz)-.3)*5.)*1.6))*1.','.03',FURL],
 saucer:['{float rr=length(vOp.xz),a=f31(vOp*3.);diffuseColor.rgb*=(.84+a*.3)*mix(.3,1.,smoothstep(.5,.86,rr));}','0.','.0'],
 fur:['{float a=n31(vOp*vec3(46.,10.,46.)),b=f31(vOp*5.);diffuseColor.rgb*=.62+a*.42+b*.24;}',FURH,'.05',FURL],
 tabby:['{float a=n31(vOp*vec3(46.,10.,46.)),b=f31(vOp*5.),st=sin(vOp.y*21.+f31(vOp*vec3(4.,2.,4.))*7.);float k=smoothstep(.25,.75,st)*smoothstep(-.5,.1,vOp.y+.25);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.105,.03),k*.62)*(.62+a*.42+b*.24);}',FURH,'.05',FURL],
@@ -728,10 +733,26 @@ const edge5=(t,c,o={})=>{const m=real(new T3.MeshStandardMaterial({map:t,color:n
   pageM={clean:edge5(edgeT(1,0,0,E1),'#f4ecda'),cream:edge5(edgeT(2,0,0,E1),'#e6d6b6'),yellow:edge5(edgeT(3,0,1,E2),'#ecd9ae'),rough:edge5(edgeT(4,1,0,E1),'#e4d2ac'),tea:edge5(edgeT(5,1,1,E2),'#dcc294'),gilt:edge5(edgeT(6,0,0,['#ead08c','#dcbc70','#f5e2aa','#d2ae60','#eed596']),'#f7e2a8',{roughness:.36,metalness:.42})};
 const pageOf=b=>{const v=hash(b.i+401);if(modern(b))return pageM.clean;if(b.st===3)return v>.6?pageM.cream:pageM.clean;if(b.st===0&&v>.66)return pageM.gilt;return v<.2?pageM.cream:v<.45?pageM.yellow:v<.72?pageM.rough:pageM.tea};
 const ribM=['#a8242c','#1f4a7a','#c9973a','#2f6a48'].map(c=>real(new T3.MeshStandardMaterial({color:new T3.Color(c).convertSRGBToLinear(),roughness:.42,side:T3.DoubleSide})));
-// a ribbon marker lies flat between two pages, so it leaves the book edge-on to them: its width runs along the page, and it can only bend sideways
-function ribbon4(b){const a=hash(b.i+4)-.5,x0=a*b.t*.4,L=.24+hash(b.i+6)*.2,z0=-b.d*(.02+hash(b.i+8)*.2),bend=(hash(b.i+7)-.5)*.34,sl=(hash(b.i+9)-.5)*.16,n=14,P5=[],I5=[],w=.045,top=-b.h/2+.16;
-  for(let i=0;i<=n;i++){const f=i/n,o=Math.max(0,f-.32)/.68,y=top-f*(L+.16),x=x0+bend*o*o+Math.sin(o*3.4)*bend*.16,z=z0+sl*f,cut=i===n?.055:0;P5.push(x,y,z-w,x,y+cut,z,x,y,z+w);if(i){const k=i*3;I5.push(k-3,k-2,k,k-2,k+1,k,k-2,k-1,k+1,k-1,k+2,k+1)}}
-  const G5=new T3.BufferGeometry();G5.setAttribute('position',new T3.Float32BufferAttribute(P5,3));G5.setIndex(I5);G5.computeVertexNormals();const m=new T3.Mesh(G5,ribM[b.i%4]);m.castShadow=true;m.userData.b=b;b.mk4=m;return m}
+// a ribbon marker lies flat between two pages, so it leaves the book edge-on to them. Outside the book it is limp:
+// it hangs over the edge towards the ground, whichever way up the book is, and trails along whatever it lands on
+const RN=18,mkW=.045,gL=V(),gQ=new T3.Quaternion(),oP=V(),oQ=new T3.Quaternion();
+function ribbon4(b){const G5=new T3.BufferGeometry(),I5=[];G5.setAttribute('position',new T3.BufferAttribute(new Float32Array((RN+1)*9),3));for(let i=1;i<=RN;i++){const k=i*3;I5.push(k-3,k-2,k,k-2,k+1,k,k-2,k-1,k+1,k-1,k+2,k+1)}G5.setIndex(I5);
+  const m=new T3.Mesh(G5,ribM[b.i%4]);m.castShadow=true;m.frustumCulled=false;m.userData.b=b;b.mk4=m;b.mg=null;b.mkQ=new T3.Quaternion(9,9,9,9);b.mkP=V(99,0,0);b.mkDone=false;return m}
+function drape(b,near){const G5=b.mk4.geometry,A=G5.attributes.position,g5=b.mg,h2=b.h/2,t2=b.t/2,L=.42+hash(b.i+6)*.34,z0=-b.d*(.02+hash(b.i+8)*.2),sl=(hash(b.i+9)-.5)*.5,side=hash(b.i+7)>.5?1:-1,ds=(L+.17)/RN,floor=b.row>=0&&b.row<TOP?yOf(b.row)+.012:.03;
+  let x=(hash(b.i+4)-.5)*b.t*.5,y=-h2+.17,z=z0,dx=0,dy=-1;const high=(x,y,z)=>b.pos.y-(g5.x*x+g5.y*y+g5.z*z),
+    inside=(x,y,z)=>{if(high(x,y,z)<floor)return true;for(const o of near){oP.set(x,y,z).applyQuaternion(b.q).add(b.pos).sub(o.pos).applyQuaternion(oQ.copy(o.q).invert());if(Math.abs(oP.x)<o.t/2+.02&&Math.abs(oP.y)<o.h/2+.02&&Math.abs(oP.z)<o.d/2+.02)return true}return false};
+  for(let i=0;i<=RN;i++){const out=y<-h2-.012,cut=i===RN?.05:0;A.setXYZ(i*3,x,y,z-mkW);A.setXYZ(i*3+1,x-dx*cut,y-dy*cut,z);A.setXYZ(i*3+2,x,y,z+mkW);
+    if(out){ // turn towards the ground, a little at a time
+      const m=Math.hypot(g5.x,g5.y);if(m>.12){let c=(dx*g5.y-dy*g5.x)/m,k=(dx*g5.x+dy*g5.y)/m;if(k<-.9&&Math.abs(c)<.35)c=side*.35;const a=Math.atan2(c,k),w=Math.max(-.42,Math.min(.42,a*.6))*Math.min(1,m*1.3),cs=Math.cos(w),sn=Math.sin(w),q=dx*cs-dy*sn;dy=dx*sn+dy*cs;dx=q}}
+    let nx=x+dx*ds,ny=y+dy*ds;if(out&&ny>-h2-.014&&Math.abs(nx)<t2+.012){ny=-h2-.014;dx=dx<0?-1:1;dy=0;nx=x+dx*ds}
+    if(out&&inside(nx,ny,z)){ // landed: carry on along the surface, away from the book
+      const m=Math.hypot(g5.x,g5.y)||1,ux=g5.x/m,uy=g5.y/m;let tx=-uy,ty=ux;if(ty>0||(Math.abs(ty)<.05&&tx*side<0)){tx=-tx;ty=-ty}dx=tx;dy=ty;nx=x+dx*ds-ux*.004;ny=y+dy*ds-uy*.004;if(inside(nx,ny,z)){nx=x-ux*ds*.5+dx*ds*.4;ny=y-uy*ds*.5+dy*ds*.4}}
+    x=nx;y=ny;if(out)z+=sl*ds*.5+g5.z*ds*.22}
+  A.needsUpdate=true;G5.computeVertexNormals()}
+function markers(){for(const b of books){if(!b.mk4||!b.mk4.visible||b.mode==='away')continue;gL.set(0,-1,0).applyQuaternion(gQ.copy(b.q).invert());if(!b.mg)b.mg=gL.clone();
+    const moved=b.mkP.distanceToSquared(b.pos)>1e-6||b.mkQ.angleTo(b.q)>.002,lag=b.mg.distanceTo(gL);if(!moved&&lag<.01&&b.mkDone)continue;
+    b.mkP.copy(b.pos);b.mkQ.copy(b.q);b.mg.lerp(gL,calm?1:.16); // the ribbon follows a moment behind the book
+    if(moved||lag>=.01){b.mkDone=false;drape(b,[])}else{b.mg.copy(gL);const near=[];for(const o of books)if(o!==b&&(o.mode==='loose'||(o.mode==='shelf'&&o.row===b.row&&b.row>=0))&&o.pos.distanceToSquared(b.pos)<12)near.push(o);drape(b,near);b.mkDone=true;stir=Math.max(stir,t+3)}}}
 const block=b=>{const z0=-b.d/2+.06,z1=b.d/2-b.rb*.55,m=new T3.Mesh(new T3.BoxGeometry(b.t-BRD*2-.004,b.h-.11,z1-z0),pageOf(b));m.position.z=(z0+z1)/2;return m};
 function skin(b,k){const map=texOf(jacket(b,k));
   const tw=b.d*2+b.t,o={map,side:T3.DoubleSide,roughness:b.st===3?.62:b.st===0?.56:.94};
@@ -863,7 +884,37 @@ const MAKE=[
   const c=on(mk(512,256),1,()=>{R(0,0,512,256,'#f2e6c8');for(let i=0;i<70;i++){const x=hash(i)*512,y=20+hash(i+9)*216,r=3+hash(i+5)**3*30;C(x,y,r,'#cbb98e55');C(x+r*.15,y+r*.15,r*.8,'#e6d8b433')}for(let i=0;i<9;i++)E(hash(i+70)*512,60+hash(i+80)*130,30+hash(i)*40,18+hash(i+3)*22,'#b8a67a44',hash(i))}),mp=texOf(c),mt=new T3.MeshStandardMaterial({map:mp,color:'#a39a86',emissiveMap:mp,emissive:'#ffd894',roughness:.9,emissiveIntensity:.6}),m=add(G,ball(.62),mt,0,1.1);const hal=halo(G,'#ffc070',4,1.1);let kk=0;
   let u=0,left=0,word='';return{tick(){u=(u+1)%600;const k=u<240?ease2(u/240):1-ease2((u-240)/360);mt.emissiveIntensity=.16+k*.62;kk=k;hal.material.opacity=.16+k*.42;m.scale.setScalar(1+k*.05*(amb||0));m.rotation.y+=.0008*amb;
       if(left>0&&!held){const q=u<240?'Breathe in…':'And slowly out…';if(q!==word){word=q;if(u<240&&left--===1){left=0;word='';say('Nicely done.');return}say(q)}}},
-    tap(){u=599;left=4;word='';tone(396,.05,1.6);tone(528,.03,1.8,.1)},lamp:()=>({c:[1,.72,.4],y:1.15,r:5.4,i:.7+kk*2.3})}}]
+    tap(){u=599;left=4;word='';tone(396,.05,1.6);tone(528,.03,1.8,.1)},lamp:()=>({c:[1,.72,.4],y:1.15,r:5.4,i:.7+kk*2.3})}}],
+['Bramble',1.5,1.75,1.4,'Tap for a squeeze.',G=>{
+  // a corduroy mole with big felt digging paws, brass spectacles and a knitted scarf
+  const c=TOY('#5b4a63',.95,{skin:'cord'}),pk=TOY('#d99a8c',.95,{skin:'fur'}),fe=TOY('#e8c9a8',.95,{skin:'fur'}),kn=TOY('#d8a13c',.95,{skin:'knit'}),kd=TOY('#b8782a',.95,{skin:'knit'}),bk=TOY('#17110f',.12),br=brass(),bod=node(G),hd=node(G,0,1.0,.08);
+  add(bod,ball(1),c,0,.5,-.04,[.56,.52,.5]);add(bod,ball(1),fe,0,.46,.3,[.33,.34,.18]);
+  for(const x of [-1,1]){add(bod,ball(1),c,x*.3,.13,.3,[.2,.13,.26]);const p=node(bod,x*.5,.52,.2);p.rotation.z=x*.35;add(p,ball(1),c,0,.06,-.03,[.15,.22,.15]);add(p,ball(1),fe,x*.03,-.12,.12,[.17,.15,.08]);for(let i=0;i<4;i++)add(p,ball(1),fe,x*.03+(i-1.5)*.083,-.24+Math.abs(i-1.5)*.02,.15,[.038,.075,.04])}
+  add(hd,ball(1),c,0,.1,0,[.4,.36,.38]);add(hd,ball(1),c,0,.04,.24,[.24,.2,.24]);const nose=node(hd,0,.04,.5);add(nose,ball(1),pk,0,0,0,[.1,.085,.08]);
+  for(const x of [-1,1]){add(hd,ball(1),bk,x*.145,.19,.325,[.032,.034,.026]);add(hd,ring(.095,.013),br,x*.145,.185,.375,null,[-.12,x*.28,0]);add(hd,ball(1),c,x*.33,.27,-.06,[.075,.085,.05])}add(hd,tube(.011,.011,.1,6),br,0,.2,.405,null,[0,0,Math.PI/2]);
+  add(G,ring(.33,.1),kn,0,.88,.03,[1,1,1],[Math.PI/2+.12,0,0]);const tail=node(G,.2,.84,.36);add(tail,bx(.18,.5,.06),kn,0,-.22,.03);for(const y of [-.12,-.32])add(tail,bx(.185,.06,.066),kd,0,y,.03);for(let i=0;i<5;i++)add(tail,tube(.011,.011,.1,5),kn,(i-2)*.038,-.51,.03);tail.rotation.set(-.12,0,.12);
+  let sq=0,v=0,sn=0;return{tick(t){v+=-sq*.16;v*=.86;sq+=v;const q=Math.max(-.22,Math.min(.22,sq)),bre=amb*Math.sin(t*.03)*.012;bod.scale.set(1+q*.7,1-q+bre,1+q*.7);hd.position.y=1.0-q*.5+bre;hd.rotation.z=amb*Math.sin(t*.011)*.05;hd.rotation.x=q*.5;if(sn>0)sn--;nose.position.x=sn>0?Math.sin(sn*.55)*.018:0;nose.scale.setScalar(1+(sn>0?Math.sin(sn*.8)*.08:0));tail.rotation.z=.12+q*.8+amb*Math.sin(t*.02)*.03},
+    tap(){v=.075;sn=70;tone(196,.05,.35);tone(262,.035,.5,.12);tone(330,.022,.6,.24);say('Bramble gives you a little squeeze back.')},jolt(){v=.09;sn=40}}}],
+['Pebble',1.75,1.6,1.5,'Tap to say hello.',G0=>{
+  // a stout little elephant in grey knitted, standing, with a knitted blanket and a daisy in his trunk
+  const w=TOY('#7b828d',.95,{skin:'knitr'}),wz=TOY('#7b828d',.95,{skin:'knitz'}),wf=TOY('#7b828d',.95,{skin:'stitch'}),dk=TOY('#5f666f',.95,{skin:'knitr'}),he=TOY('#7f9a62',.95,{skin:'stitch'}),cr=TOY('#f0e8d6',.6),gr=TOY('#6f8d50',.95,{skin:'knitr'}),ed=TOY('#e2d8b2',.95,{skin:'knitr'}),ey=TOY('#15110f',.12),G=node(G0);G.rotation.y=-.62;
+  const bod=node(G,0,0,-.12),hd=node(G,0,.93,.42);
+  add(bod,ball(1),w,0,.735,0,[.45,.43,.56]);add(bod,ball(1),w,0,.66,.02,[.415,.4,.5]);add(bod,ball(1),w,0,.8,-.26,[.38,.36,.32]);
+  for(const x of [-1,1])for(const z of [-1,1]){{const L4=new T3.LatheGeometry(new T3.CatmullRomCurve3([[.182,0],[.172,.12],[.168,.26],[.182,.4],[.205,.52],[.2,.64],[.15,.76],[.07,.83],[0,.845]].map(q=>V(q[0],q[1],0))).getPoints(40).map(q=>new T3.Vector2(Math.max(0,q.x),q.y)),36);const l4=add(bod,L4,w,x*.235,.04,z*.3,[1,1,1.08]);l4.rotation.z=x*.13;l4.rotation.x=-z*.1}add(bod,ball(1),dk,x*.24,.07,z*.3,[.2,.075,.2]);for(let i=0;i<3;i++)add(bod,ball(1),cr,x*.24+(i-1)*.085,.06,z*.3+.172-Math.abs(i-1)*.03,[.036,.035,.022])}
+  // blanket: a curved cloth that follows his back, with an edge and tassels
+  {const g4=new T3.CylinderGeometry(.482,.482,.6,40,1,true,-1.12,2.24),r=node(bod,0,.735,-.02);r.rotation.x=-Math.PI/2;const c=add(r,g4,gr,0,0,0,[1,1,.94]);gr.side=T3.DoubleSide;
+    for(const x of [-1,1]){const X=x*Math.sin(1.12)*.478,Y=.735+Math.cos(1.12)*.448;add(bod,tube(.022,.022,.62,10),ed,X,Y,-.02,null,[Math.PI/2,0,0]);for(let i=0;i<8;i++)add(bod,tube(.008,.02,.1,7),ed,X+x*.012,Y-.065,-.3+i*.08)}for(const z of [-.32,.28]){const h=add(bod,ring(.478,.018,2.24),ed,0,.735,z,[1,.94,1]);h.rotation.z=Math.PI/2-1.12}}
+  add(hd,ball(1),w,0,.08,.04,[.33,.33,.31]);add(hd,ball(1),w,0,-.03,.2,[.2,.19,.18]);const ears=[];
+  for(const x of [-1,1]){const e=node(hd,x*.25,.18,-.03);ears.push(e);const sh=new T3.Shape();sh.moveTo(0,.1);sh.bezierCurveTo(x*.14,.24,x*.38,.2,x*.37,-.02);sh.bezierCurveTo(x*.36,-.17,x*.24,-.24,x*.2,-.35);sh.bezierCurveTo(x*.1,-.3,0,-.2,0,-.08);sh.closePath();const g5=new T3.ExtrudeGeometry(sh,{depth:.035,bevelEnabled:true,bevelSize:.028,bevelThickness:.026,bevelSegments:4,curveSegments:18});add(e,g5,wf,0,0,-.02);add(e,g5,he,x*.035,-.01,.026,[.76,.78,.7]);
+    add(hd,ball(.036),ey,x*.165,.13,.3);add(hd,ball(.009),cr,x*.158,.144,.334);add(hd,ball(1),w,x*.17,.185,.285,[.06,.018,.03]);const tk=node(hd,x*.15,-.1,.29);tk.rotation.set(1.35,0,-x*.32);add(tk,cone(.05,.17,18),cr,0,.09,0);add(tk,ball(.05),cr,0,.005,0)}
+  for(let i=0;i<5;i++)add(hd,tube(.004,.014,.13,5),dk,(i-2)*.03,.42,.02,null,[-.2,0,-(i-2)*.25]);
+  // trunk: overlapping rings from wide to narrow, so it bends smoothly
+  const tr=[];let at=node(hd,0,-.02,.32);for(let i=0;i<13;i++){const r=.115-i*.0052;add(at,ball(1),wz,0,0,0,[r,r,.062]);tr.push(at);at=node(at,0,0,.055)}
+  const da=node(at,0,0,.0);da.rotation.x=-.5;add(da,tube(.009,.009,.24,6),TOY('#5d8a3e',.8),0,.1,0);for(let i=0;i<11;i++){const a=i*.5712,q=add(da,ball(1),TOY('#fbf7ec',.8),Math.cos(a)*.072,.225+Math.sin(a)*.072,.012,[.046,.02,.012]);q.rotation.z=a}add(da,ball(1),TOY('#e8b02e',.85),0,.225,.024,[.036,.036,.022]);
+  const tl=node(bod,0,.86,-.55);tl.rotation.x=.5;add(tl,tube(.016,.024,.32,8),w,0,-.16,0);add(tl,ball(1),dk,0,-.34,0,[.035,.06,.035]);
+  let up=0,wt=0,sq=0,v=0;return{tick(t){v+=-sq*.15;v*=.87;sq+=v;wt+=((up>0?1:0)-wt)*.07;if(up>0)up--;const m=amb*Math.sin(t*.022),bre=amb*Math.sin(t*.03)*.01,k=Math.max(-.16,Math.min(.16,sq));G.scale.set(1+k*.5,1-k+bre,1+k*.5);hd.rotation.x=-wt*.16+m*.012;hd.rotation.z=amb*Math.sin(t*.013)*.035;
+      tr.forEach((n,i)=>{const rest=i===0?.98:i<6?.09:-.27,high=i===0?-.1:i<8?-.16:.06;n.rotation.x=rest+(high-rest)*wt+m*.012;n.rotation.y=wt*Math.sin(t*.13+i*.3)*.035*amb});ears.forEach((e,i)=>{const x=i?1:-1;e.rotation.y=-x*(.42+(wt*.4*Math.sin(t*.17)+m*.06)*amb)});tl.rotation.z=(wt*Math.sin(t*.25)*.5+m*.12)*amb},
+    tap(){up=140;v=.05;[330,415,494,659].forEach((f,i)=>tone(f,.045-i*.006,.4,.1+i*.11));say('Pebble lifts his daisy to say hello.')},jolt(){v=.07;up=50}}}]
 ];
 const orns=MAKE.map(([ti,t,h,d,hint,make],k)=>({o:make,hint,i:100+k,ti,t,h,d,tw:1,fx:0,row:-1,wait:0,k:0,hop:0,mode:'away',landed:true}));
 /* ---------- the ornate parts: cornice, gilt frieze, columns, rosettes, gallery rail and plinth ---------- */
@@ -1265,6 +1316,7 @@ function step(){
 let aoB=14;
 function draw(){UN.aoN.value=aoB*(Z.s>1.7&&!lite&&aoB>8?2:1);
   for(const b of items){if(b.mode==='away')continue;b.mesh.position.copy(b.pos);b.mesh.quaternion.copy(b.q);if(b.mk4)b.mk4.visible=!(b.mode==='shelf'&&!(b.lean>1));if(b.rib)b.rib.visible=b.mode==='shelf'&&b.landed&&!(b.lean>1);if(b.hop>0){b.mesh.position.y+=Math.abs(Math.sin(b.hop*6.28))*.45*b.hop;b.mesh.rotation.z=Math.sin(b.hop*12.6)*.1*b.hop}}
+  markers();
   const s=calm||hero||held||Z.s>1.05?0:1,mx=(P.mx||0)*.55*s,my=(P.my||0)*-.25*s;cam.position.x+=(base.x+mx+(wob>.01?Math.sin(t*.9)*.35*wob:0)-cam.position.x)*(wob>.01?.6:.05);cam.position.y+=(base.y+my-cam.position.y)*.05;cam.position.z=base.z;cam.rotation.set(-PIT,(cam.position.x-base.x)*.03,0);cam.updateMatrixWorld();
   {const fire=scene==='candle'||scene==='snow',fk=calm||!fire?1:1+Math.sin(t*.09)*.08+Math.sin(t*.23)*.05,fe=glad>0?Math.sin(glad*Math.PI):0;{const e=x=>x*x*(3-2*x),L=e(Math.max(0,Math.min(1,(wake2-.3)/.7)));UN.wk=e(Math.max(0,Math.min(1,wake2/.45)));{const a=gl4*Math.min(1,wake2*1.3)*(1-dark*.9)*(1-.45*(UN.day||0));shadeG.emissiveIntensity=.02+.34*a;innerG.emissiveIntensity=.05+1.7*a;bulbM.color.setRGB(.2+a*.95,.17+a*.78,.13+a*.5);for(const q of halos4)q.material.opacity=q.userData.o*a}pool.intensity=poolB*(lampKind?.36+.64*gl4:1)*(.4+.6*fk)*(1+.45*fe)*L*(1-dark*.8);vig.material.uniforms.d.value=e(dark)}lamp.intensity=MOOD[scene].lamp*fk;lamp.position.set(Math.sin(t*.05)*.1,5,-3);
     UN.fe=fe;{const h=lampKind==='bank',a=lampKind?gl4*Math.min(1,wake2*1.3)*(1-dark*.9)*(1-.6*(UN.day||0)):0;lampL.intensity=(h?2.7:2.5)*a*(1+fe*.55);lampL.color.setRGB(1,.68-fe*.05,.38-fe*.07);for(const m of beams){m.material.uniforms.o.value=a*(.035+fe*.2);m.visible=a>.02}for(const q of halos4)q.material.opacity=q.userData.o*a*(1+fe*.5)}dust.material.uniforms.g.value=(1+fe*6)*(scene==='garden'?.6:1);if(twk){twk.material.uniforms.t.value=calm?0:t;twk.material.uniforms.h.value=ren.domElement.height;twk.material.uniforms.b.value=(1+fe*.8)*Math.min(1,wake2*4)}
@@ -1277,11 +1329,12 @@ function draw(){UN.aoN.value=aoB*(Z.s>1.7&&!lite&&aoB>8?2:1);
   if(hero&&(!hero.sn||(hero.age<50&&hero.age%16===0)||Z.goal)){hero.sn=true;snapshot()}
   ren.render(stage,cam)}
 if(matchMedia("(pointer:coarse)").matches)aoB=8;
-let aoOn=true,last=0,acc=0,slow=0,seen=0,plain=false;
+let aoOn=true,last=0,acc=0,slow=0,seen=0,plain=false,again=false,quick=0;
 function frame(n){
   requestAnimationFrame(frame);if(self.__hold)return;const dt=n-last;last=n;acc+=Math.min(lite?34:50,dt);if(acc<8)return;while(acc>=16.6){step();acc-=16.6}if(W)draw();
   // struggling device: fewer pixels and simpler shadows
-  if(lite&&!plain&&dt<400&&++seen>90){slow=slow*.97+dt*.03;if(slow>34){plain=true;aoB=0;aoOn=false;ren.setPixelRatio(1);ren.setSize(W,H,false);stage.traverse(o=>{const m=o.material;if(m&&m.clearcoat){m.clearcoat=0;m.needsUpdate=true}if(m&&m.bumpMap){m.bumpMap=null;m.needsUpdate=true}})}}
+  if(lite&&!plain&&dt<400&&++seen>90){slow=slow*.97+dt*.03;if(slow>34){plain=true;aoB=0;aoOn=false;ren.setPixelRatio(1);ren.setSize(W,H,false);stage.traverse(o=>{const m=o.material;if(m&&(m.clearcoat||m.bumpMap)){m.userData.full=[m.clearcoat,m.bumpMap];if(m.clearcoat)m.clearcoat=0;m.bumpMap=null;m.needsUpdate=true}})}}
+  if(lite&&!again&&dt<400){quick=dt<18?quick+1:0;if(quick>150&&matchMedia('(pointer:fine)').matches){again=true;lite=plain=false;aoOn=true;slow=seen=0;UN.rf.value=1;aoB=14;dust.visible=!calm;world.solver.iterations=14;key.shadow.mapSize.set(2048,2048);key.shadow.map?.dispose();key.shadow.map=null;stage.traverse(o=>{const m=o.material,f=m&&m.userData.full;if(f){if(f[0])m.clearcoat=f[0];m.bumpMap=f[1]||null;m.userData.full=null;m.needsUpdate=true}});light();stir=t+9;size()}}
   if(!lite&&dt<400&&++seen>60){slow=slow*.97+dt*.03;if(slow>30){lite=true;UN.rf.value=0;aoB=7;dust.visible=false;slow=0;seen=0;stir=t+9;world.solver.iterations=8;key.shadow.mapSize.set(1024,1024);key.shadow.map?.dispose();key.shadow.map=null;size()}}}
 
 /* ---------- start ---------- */

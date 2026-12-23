@@ -816,7 +816,6 @@ function board(w,h,d,x,y,z,i,vert){
   const m=new T3.Mesh(G,oakM[i%3]);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;stage.add(m);return m}
 const boards=[-CW/2+FS/2,0,CW/2-FS/2].map((x,i)=>board(FS,CHT-PL,DP,x,PL+(CHT-PL)/2,0,i,true));
 for(let i=0;i<=ROWS;i++)for(const c of [-1,1])boards.push(board(IW,F,DP,c*(IW+FS)/2,PL+F/2+i*(RH+F),-.01,i+(c>0?1:0)));
-const backP=new T3.Mesh(new T3.PlaneGeometry(CW-FS,CHT-PL),new T3.ShaderMaterial({toneMapped:false,uniforms:{sky:UN.sky,pv:UN.pv,dy:{value:0}},vertexShader:'varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:'uniform sampler2D sky;uniform mat4 pv;uniform float dy;varying vec3 w;void main(){vec4 c=pv*vec4(w,1.);vec2 u=c.xy/c.w*.5+.5;vec3 q=vec3(0.);float tw=0.;for(int i=0;i<14;i++){float f=float(i);vec2 o=vec2(cos(f*2.4),sin(f*2.4)*1.5)*sqrt(f+.5)*.0075*(1.-.62*dy);float k=1.-f*.05;q+=texture2D(sky,clamp(u+o,.002,.998)).rgb*k;tw+=k;}q/=tw;q=mix(vec3(dot(q,vec3(.3,.55,.15))),q,1.1)*mix(vec3(.40,.335,.30),vec3(.92,.86,.80),dy);q=q/(1.+q*mix(.9,.25,dy))+vec3(.010,.0055,.003);gl_FragColor=vec4(q,1.);\n#include <encodings_fragment>\n}'}));{const m=backP;m.position.set(0,PL+(CHT-PL)/2,-DP/2+.02);m.raycast=()=>{};m.userData.air=1;stage.add(m)}
 const ZT=10.2;
 const desk=new T3.Mesh(new T3.BoxGeometry(80,.6,ZT+16),(real(new T3.MeshPhysicalMaterial({color:'#fff',roughness:.46,clearcoat:.45,clearcoatRoughness:.2}),{table:1,skin:'desk'})));desk.position.set(0,-.3,(ZT+12.2)/2);desk.receiveShadow=true;stage.add(desk);
 /* ---------- where the table meets the room: a moulded sill, and frames that shape the light ---------- */
@@ -1534,7 +1533,7 @@ function size(){
 let sunDue=0;
 function paintSky(){
   if(!SUN||t>=sunDue){SUN=sun();sunDue=t+600;light()}const key2=scene+(scene==='rain'?Math.floor(SUN.h*6):'');
-  if(!still||stillKey!==key2){stillKey=key2;const k=(SCN[scene][2]||(W=>Math.min(.7,480/W)))(W),w=Math.round(W*k),h=Math.round(H*k);still=wallShade(SCN[scene][0](w,h));far=mk(w,h);skyTex?.dispose();skyTex=new T3.CanvasTexture(far);skyTex.encoding=T3.sRGBEncoding;skyTex.generateMipmaps=false;skyTex.minFilter=T3.LinearFilter;stage.background=skyTex;UN.sky.value=skyTex;backP.material.uniforms.dy.value={snow:1,candle:.85,cabin:.5,train:.3,garden:.25}[scene]||0;view()}
+  if(!still||stillKey!==key2){stillKey=key2;const k=(SCN[scene][2]||(W=>Math.min(.7,480/W)))(W),w=Math.round(W*k),h=Math.round(H*k);still=wallShade(SCN[scene][0](w,h));far=mk(w,h);skyTex?.dispose();skyTex=new T3.CanvasTexture(far);skyTex.encoding=T3.sRGBEncoding;skyTex.generateMipmaps=false;skyTex.minFilter=T3.LinearFilter;stage.background=skyTex;UN.sky.value=skyTex;view()}
   on(far,far.width/W,()=>{g.drawImage(still,0,0,W,H);SCN[scene][1]()});skyTex.needsUpdate=true}
 
 /* ---------- loop ---------- */

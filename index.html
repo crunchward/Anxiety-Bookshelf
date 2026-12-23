@@ -1113,30 +1113,34 @@ const COND=['"Barlow Condensed"','Oswald','"Barlow Condensed"','Oswald'];
 const FACES=[['"Barlow Condensed"',.51],['Oswald',.58],['"Yrsa"',.46],['"Playfair Display"',.51],['Antonio',.62],['"Libre Baskerville"',.53]];
 const shade4=(c,k)=>{const n=parseInt(c.slice(1),16);return`rgb(${[n>>16,n>>8&255,n&255].map(v=>Math.min(255,v*k)|0)})`};
 function motif(k,x,y,s,c){if(k===0){for(let i=0;i<4;i++)leaf(x,y,s,i*Math.PI/2+Math.PI/4,c);C(x,y,s*.16,c)}else if(k===1){star5(x,y,s*.8,c)}else if(k===2){for(const q of [-1,1]){leaf(x,y,s*1.05,q*1.57,c);for(const r of [-.7,.7])leaf(x,y,s*.8,q*1.57+r,c)}}else{l(`M${x-s*.7} ${y}L${x} ${y-s}L${x+s*.7} ${y}L${x} ${y+s}Z`,c,1);C(x,y,s*.25,c)}}
+// spine lettering placed by its measured ink: [lines, face, size, ink, shade], the first nearest the right-hand edge
+const span7=(l,F,s)=>{g.font=`700 ${s}px ${F},Georgia,serif`;g.textAlign='center';g.textBaseline='middle';let a=1e9,z=-1e9;l.forEach((q,i)=>{const m=g.measureText(q),y=(i-(l.length-1)/2)*s*1.02;a=Math.min(a,y-m.actualBoundingBoxAscent);z=Math.max(z,y+m.actualBoundingBoxDescent)});return[a,z]};
+const wide7=(B,gap)=>B.reduce((t,q)=>{const [a,z]=span7(q[0],q[1],q[2]);return t+z-a},gap*(B.length-1));
+function stack7(B,W,gap,mid){const all=wide7(B,gap),k=Math.min(1,W/all);let y=-all*k/2;g.save();g.translate(0,mid);g.rotate(Math.PI/2);
+  for(const [l,F,s,ink,sh] of B){const [a,z]=span7(l,F,s),c=B.length>1?y-a*k:Math.max(-W/2-a*k,Math.min(W/2-z*k,s*.04));y+=(z-a+gap)*k;g.font=`700 ${s*k}px ${F},Georgia,serif`;l.forEach((q,i)=>{const Y=c+(i-(l.length-1)/2)*s*k*1.02;if(sh){g.fillStyle=sh;g.fillText(q,.5,Y+.5)}g.fillStyle=ink;g.fillText(q,0,Y)})}g.restore()}
 function spineArt(b,w,h){if(MEDIA)return spineM(b,w,h);
-  const c=COL[b.c],pale=b.c===7||b.c===2,x=-w/2,y=-h/2,T=SHORT[b.ti]||b.ti,A=sur(b.au).toUpperCase(),v=n=>hash(b.s*1.7+n),new4=modern(b),gold='#f3cf7c';
+  const c=COL[b.c],pale=b.c===7||b.c===2,x=-w/2,y=-h/2,T=SHORT[b.ti]||b.ti,A=(/ du Maurier$/.test(b.au)?'du Maurier':sur(b.au)).toUpperCase(),v=n=>hash(b.s*1.7+n),new4=modern(b),gold='#f3cf7c';
   g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.globalAlpha=.8;R(x,y,w,h,c);g.globalAlpha=1;
   const old=!new4&&b.st!==3,sunny=!new4&&v(301)>.7;
   // years of sun on the spine: lighter through the middle, darker where hands pull it out
   if(sunny){R(x,y,w,h,lin(x,0,-x,0,[0,'#f0dcb400'],[.5,pale?'#fff6e02e':'#f0dcb42e'],[1,'#f0dcb400']));R(x,y,w,h*.14,lin(0,y,0,y+h*.14,[0,'#1a0c0466'],[1,'#1a0c0400']))}
   const inkDark='#1e0f08',trim=pale?'#6b3320':'#ecc46e',gilt4=old&&!pale&&v(311)>.45&&![1].includes(b.c),panel=old&&v(321)>.62;
-  let ink=pale?inkDark:gilt4?'#ffe3a0':'#fbf0d4',L=h*.86,y0=0;
+  let ink=pale?inkDark:gilt4?'#ffe3a0':'#fbf0d4',L=h*.86,y0=0;const fr=b.st===2?.84:.92,W0=w*(panel?.74:fr),pad5=panel?w*.34:0;
   const face=(L,W4)=>{const base=fit(T,COND[b.st],L,W4,w*.7).s*(COND[b.st]==='Oswald'?.58:.51),ok=FACES.map(([f,k])=>[f,fit(T,f,L,W4,w*.72).s*k]).filter(([f,s])=>s>=base*.9&&!(new4&&/Yrsa|Playfair|Libre/.test(f)));return ok.length?ok[Math.floor(v(331)*ok.length*.999)][0]:COND[b.st]};
   const line=(q,n)=>{R(x,y+h*q,w,n,trim);R(x,y+h*(1-q)-n,w,n,trim)},ridge=Y=>{const H2=h*.03;R(x,Y+H2,w,H2*.8,lin(0,Y+H2,0,Y+H2*1.8,[0,'#0009'],[1,'#0000']));R(x,Y,w,H2,shade4(c,1.05));R(x,Y,w,H2,lin(0,Y,0,Y+H2,[0,'#ffffff70'],[.45,'#ffffff14'],[1,'#00000070']));R(x,Y-1.7,w,.9,trim);R(x,Y+H2+1.1,w,.9,trim)};
-  let F=face(L,w*.92),f1=fit(T,F,L,w*.92,w*.7);
+  let F=face(L-pad5,W0),f1=fit(T,F,L-pad5,W0,w*.7);
   if(b.st===0){ // leather with raised bands, when the title does not need the room
-    const L2=h*.7,F2=face(L2,w*.92),f2=fit(T,F2,L2,w*.92,w*.7);if(f2.s>=f1.s*.93){L=L2;F=F2;f1=f2;for(const q of [.052,.108,.862,.918])ridge(y+h*q)}else{for(const q of [.028,.958]){R(x,y+h*q,w,h*.018,trim);R(x,y+h*q+h*.018,w,1.4,'#0008')}line(.012,1)}}
+    const L2=h*.7,F2=face(L2-pad5,W0),f2=fit(T,F2,L2-pad5,W0,w*.7);if(f2.s>=f1.s*.93){L=L2;F=F2;f1=f2;for(const q of [.052,.108,.862,.918])ridge(y+h*q)}else{for(const q of [.028,.958]){R(x,y+h*q,w,h*.018,trim);R(x,y+h*q+h*.018,w,1.4,'#0008')}line(.012,1)}}
   else if(b.st===1){const k=Math.floor(v(341)*3);if(k===0){line(.02,2.2);line(.043,1)}else if(k===1){line(.016,1);line(.028,3);line(.052,1)}else{for(const q of [.03,.97])for(let i=0;i<5;i++){const X=x+w*(i+.5)/5;l(`M${X-w*.09} ${y+h*q}l${w*.09} ${-h*.013}l${w*.09} ${h*.013}l${-w*.09} ${h*.013}Z`,trim,.9)}line(.05,.9)}}
-  else if(b.st===2){g.strokeStyle=trim;g.lineWidth=1.6;g.strokeRect(x+w*.06,y+h*.022,w*.88,h*.956);line(.04,1.2)}
+  else if(b.st===2){g.strokeStyle=trim;g.lineWidth=1.6;g.strokeRect(x+w*.035,y+h*.018,w*.93,h*.964);line(.04,1.2)}
   else{R(x,y,w,h*.05,accent(b.c));R(x,y+h*.95,w,h*.05,accent(b.c))}
   // spare length above and below a short title carries a small gold decoration
-  const len=()=>{g.font=`700 ${f1.s}px ${F},Georgia,serif`;return Math.max(...f1.l.map(q=>g.measureText(q).width))},room=(L-len())/2,s4=w*.2;
-  if(old&&room>s4*2.6){const k=Math.floor(v(351)*4),d=len()/2+room*.52;for(const q of [-1,1])motif(k,0,q*d,Math.min(s4,room*.26),trim)}
-  if(panel){const P4=Math.min(L,len()+w*.34);R(x+w*.035+.8,-P4/2+1.2,w*.93,P4,'#0005');R(x+w*.035,-P4/2,w*.93,P4,pale?shade4(c,1.13):shade4(c,.42));g.strokeStyle=trim;g.lineWidth=1;g.strokeRect(x+w*.075,-P4/2+w*.04,w*.85,P4-w*.08);if(!pale)ink='#ffe7ad'}
+  const len=()=>{g.font=`700 ${f1.s}px ${F},Georgia,serif`;return Math.max(...f1.l.map(q=>g.measureText(q).width))},room=(L-len()-pad5)/2,s4=w*.2;
+  if(old&&room>s4*2.6){const k=Math.floor(v(351)*4),d=(len()+pad5)/2+room*.52;for(const q of [-1,1])motif(k,0,q*d,Math.min(s4,room*.26),trim)}
+  if(panel){const P4=len()+pad5;R(x+w*.035+.8,-P4/2+1.2,w*.93,P4,'#0005');R(x+w*.035,-P4/2,w*.93,P4,pale?shade4(c,1.13):shade4(c,.42));g.strokeStyle=trim;g.lineWidth=1;g.strokeRect(x+w*.06,-P4/2+w*.045,w*.88,P4-w*.09);if(!pale)ink='#ffe7ad'}
   // the author joins the title only when there is room to keep both large
-  const two=fit(T,F,L,w*.62,w*.7);
-  if(two.s>=f1.s*.9&&!panel){text(T,F,-L/2,L/2,w*.62,w*.7,ink,'',w*.16);text(A,COND[1],-L/2,L/2,w*.27,w*.27,trim,'',-w*.3)}
-  else text(T,F,-L/2,L/2,w*(panel?.8:.92),w*.7,ink,'');
+  const W1=w*(panel?.76:b.st===2?.82:.9),k2=fr/.92,two=fit(T,F,L,w*.62*k2,w*.7),au=fit(A,COND[1],L,w*.27*k2,w*.27),B=[[two.l,F,two.s,ink],[au.l,COND[1],au.s,trim]],gap=w*.055;
+  if(!panel&&two.s*Math.min(1,W1/wide7(B,gap))>=f1.s*.86)stack7(B,W1,gap,0);else stack7([[f1.l,F,f1.s,ink]],W1,0,0)
   g.restore()}
 /* ---------- printing and handling: old ink, rubbed foil and different backs ---------- */
 const lazy=f=>{let v;return()=>v||(v=f())};
@@ -1466,10 +1470,10 @@ function spineM(b,w,h){const x=-w/2,y=-h/2,P=GPAL[b.c],pale=pale5(b),ink=pale?'#
   else if(!vin){R(x,y+h*.905,w,h*.095,dk);R(x,y+h*.9,w,1.4,ac);sign(b,0,y+h*.952,r*.95,P[4]);y1=y+h*.89}
   else{R(x,y,w,h*.012,ac);R(x,y+h*.988,w,h*.012,ac);sign(b,0,y+h*.953,w*.25,ink);y1=y+h*.9;y0=y+h*.03}
   if(tagged){tag5(b,x,y,w,h*(b.blu?.07:.1));R(x,y0-1.2,w,1.4,ac);y0+=h*.015}else if(!vin){R(x,y,w,h*.035,ac);R(x,y+h*.035,w,1.2,dk);y0=y+h*.055}
-  const sh=pale?'#ffffff66':'#00000088',gold=v5(b,79)>.72&&!pale?lin(y0,0,y1,0,[0,'#f7dd8e'],[.3,'#e3b554'],[.5,'#fff0b4'],[.75,'#d9a63f'],[1,'#f3d27a']):ink,L=y1-y0;
+  const sh=pale?'#ffffff66':'#00000088',gold=v5(b,79)>.72&&!pale?lin(y0,0,y1,0,[0,'#f7dd8e'],[.3,'#e3b554'],[.5,'#fff0b4'],[.75,'#d9a63f'],[1,'#f3d27a']):ink,L=y1-y0,W7=w*(look===4?.76:.88);
   if(CAT==='music'){const f1=fit(b.ar+' – '+T,F,L,w*.92,w*.62),a=fit(T,F,L,w*.56,w*.6);
-    if(w>24&&a.s>=f1.s*.86){text(T,F,y0,y1,w*.54,w*.56,gold,sh,w*.17);text(b.ar,'Oswald',y0,y1,w*.32,w*.31,pale?'#5a1f14':P[5]==='#c9432f'?ink:'#ffe2a0',sh,-w*.26)}else text(b.ar+' – '+T,F,y0,y1,w*.86,w*.62,gold,sh)}
-  else text(T,F,y0,y1,w*(look===4?.76:.86),w*.66,gold,sh);
+    if(w>24&&a.s>=f1.s*.86){const t=fit(T,F,L,w*.54,w*.56),q=fit(b.ar,'Oswald',L,w*.32,w*.31);stack7([[t.l,F,t.s,gold,sh],[q.l,'Oswald',q.s,pale?'#5a1f14':P[5]==='#c9432f'?ink:'#ffe2a0',sh]],W7,w*.05,(y0+y1)/2)}else{const t=fit(b.ar+' – '+T,F,L,w*.86,w*.62);stack7([[t.l,F,t.s,gold,sh]],W7,0,(y0+y1)/2)}}
+  else{const t=fit(T,F,L,w*(look===4?.76:.86),w*.66);stack7([[t.l,F,t.s,gold,sh]],W7,0,(y0+y1)/2)}
   g.restore()}
 // best lettering size, leaning towards lines of even length that break where the title does
 function fitM(txt,font,long,wide,max){const ws=txt.split(' '),n=ws.length,o=[[txt]],J=(a,b)=>ws.slice(a,b).join(' ');for(let i=1;i<n;i++)o.push([J(0,i),J(i)]);if(n>3)for(let i=1;i<n-1;i++)for(let j=i+1;j<n;j++)o.push([J(0,i),J(i,j),J(j)]);g.font='700 20px '+font+',Georgia,serif';let best={v:-1};for(const l of o){const q=l.map(a=>g.measureText(a).width),m=Math.max(...q),s=Math.min(max,long/m*20,wide/(l.length*1.02));let v=s*(l.length>1?.8+.14*Math.min(...q)/m:1);if(l.slice(0,-1).some(a=>/:$/.test(a)))v*=1.07;if(l.length>1&&l.some(a=>a.length<3))v*=.8;if(v>best.v)best={v,s,l}}return best}

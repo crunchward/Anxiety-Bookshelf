@@ -2720,7 +2720,7 @@ const at7=(x,y,z)=>{const q=V(x,y,z).project(cam7);return[(q.x+1)/2*W,(1-q.y)/2*
 // where things can stand: e is the edge of the picture at that depth, i the edge of the bookcase in front
 const spot7=(z=ZB)=>{const y=FL+4,d=Math.abs(cam7.position.z-z)*Math.cos(PIT)+(cam7.position.y-y)*Math.sin(PIT),e=Math.tan(cam7.fov*Math.PI/360)*cam7.aspect*d,i=(CW/2+.6)*(cam7.position.z-z)/(cam7.position.z-1);return{e,i,wide:e>i*1.5,L:f=>-(i+(e-i)*f),R:f=>i+(e-i)*f}};
 // a painted view that fills the picture exactly, standing a long way off
-const back7=(S,c,d,k=1)=>{const f=V(0,-Math.sin(PIT),-Math.cos(PIT)),h=2*Math.tan(cam7.fov*Math.PI/360)*d,m=add(S,new T3.PlaneGeometry(h*cam7.aspect,h),B7('#fff',k,{map:T7(c),depthWrite:false}),0,0,0);m.position.copy(cam7.position).addScaledVector(f,d);m.rotation.x=-PIT;m.castShadow=false;m.renderOrder=-9;return m};
+const back7=(S,c,d,k=1)=>{const f=V(0,-Math.sin(PIT),-Math.cos(PIT)),h=2*Math.tan(cam7.fov*Math.PI/360)*d,m=add(S,new T3.PlaneGeometry(h*cam7.aspect,h),B7('#fff',k,{map:T7(c),depthWrite:false}),0,0,0);m.position.copy(cam7.position).addScaledVector(f,d);m.rotation.x=-PIT;m.castShadow=false;m.renderOrder=-9;m.userData.sky=true;return m};
 // put something moving behind the open windows of the finished room
 let out8=null;
 const behind7=f=>{g.clearRect(0,0,W,H);f();const w=Math.ceil(far.width/2),h=Math.ceil(far.height/2);if(!out8||out8.image.width!==w||out8.image.height!==h){out8?.dispose();out8=new T3.CanvasTexture(mk(w,h));out8.encoding=T3.sRGBEncoding;out8.generateMipmaps=false;out8.minFilter=T3.LinearFilter}
@@ -2752,7 +2752,7 @@ function room7(w,h,build){const {r,sum,fin,o}=gear7();let Q=prep7&&prep7.q;if(!Q
     cam7.setViewOffset(w,h,(n*.7548)%1-.5,(n*.5698)%1-.5,w,h);r.setRenderTarget(A);r.setClearColor(SRG(L.bg||'#000'),L.open?0:1);r.clear();r.render(S,cam7);sum.u.a.value=A.texture;sum.u.k.value=1;r.setRenderTarget(B);r.render(sum.s,o);if(n===2){r.setRenderTarget(null);r.getContext().readPixels(0,0,1,1,6408,5121,px)}}
   cam7.clearViewOffset();r.setRenderTarget(null);r.setClearColor(0,0);r.clear();fin.u.a.value=B.texture;fin.u.e.value=(L.exp||1)/n;fin.u.k.value=1/n;r.render(fin.s,o);
   const c=mk(w,h);c.getContext('2d').drawImage(r.domElement,0,0);if(self.__bake)(self.__passes=self.__passes||{})[scene]=n;
-  c.cam=cam7;A.dispose();B.dispose();if(!flat8()){c.dep=depth7(r,S,w,h);c.shape=shape7(S);c.open=!!L.open;c.eyes=eyes7(r,S,L,Math.round(w*.66),Math.round(h*.66),n<N?3:5,sway,sum,fin,o)}
+  c.cam=cam7;A.dispose();B.dispose();if(!flat8()){c.dep=depth7(r,S,w,h);c.shape=shape7(S);c.open=!!L.open;c.back=sky7(r,S,L,w,h,fin,o);c.eyes=eyes7(r,S,L,Math.round(w*.66),Math.round(h*.66),n<N?3:5,sway,sum,fin,o)}
   drop7(Q);r.setSize(2,2,false);return c}
 // the same room from four corners, a little past the camera's own reach, two by two in one picture: what near things hide from the middle can be seen from there
 // a phone, or a computer that finds this heavy, only turns the camera a little: then the finished picture is right as it is
@@ -2772,6 +2772,10 @@ const solid7=m=>{const q=[].concat(m.material)[0];return!(q.depthWrite===false||
 function shape7(S){const L=[],M=new T3.Matrix4(),I=new T3.Matrix4(),v=V();let n=0,k=0;S.traverse(m=>{if(!m.isMesh||!m.visible||!solid7(m))return;const G=m.geometry,c=m.isInstancedMesh?m.count:1;L.push([m,G,c]);n+=G.attributes.position.count*c;k+=(G.index||G.attributes.position).count*c});
   const P=new Float32Array(n*3),X=new Uint32Array(k);let a=0,b=0;for(const [m,G,c] of L)for(let i=0;i<c;i++){M.copy(m.matrixWorld);if(m.isInstancedMesh){m.getMatrixAt(i,I);M.multiply(I)}const p=G.attributes.position,x=G.index,N=(x||p).count;for(let j=0;j<N;j++)X[b++]=a+(x?x.getX(j):j);for(let j=0;j<p.count;j++,a++){v.fromBufferAttribute(p,j).applyMatrix4(M);P[a*3]=v.x;P[a*3+1]=v.y;P[a*3+2]=v.z}}
   const g5=new T3.BufferGeometry();g5.setAttribute('position',new T3.BufferAttribute(P,3));g5.setIndex(new T3.BufferAttribute(X,1));return g5}
+// a painted sky, without anything in front of it
+function sky7(r,S,L,w,h,fin,o){const off=[];let b=null;S.traverse(m=>{if(!m.isMesh)return;if(m.userData.sky)b=m;else if(m.visible){m.visible=false;off.push(m)}});let c=null;
+  if(b){const A=new T3.WebGLRenderTarget(w,h,{type:T3.HalfFloatType,minFilter:T3.LinearFilter,magFilter:T3.LinearFilter,generateMipmaps:false});r.setRenderTarget(A);r.setClearColor(0,1);r.clear();r.render(S,cam7);r.setRenderTarget(null);r.setSize(w,h,false);r.setClearColor(0,0);r.clear();fin.u.a.value=A.texture;fin.u.e.value=L.exp||1;fin.u.k.value=1;r.render(fin.s,o);c=mk(w,h);c.getContext('2d').drawImage(r.domElement,0,0);A.dispose()}
+  for(const m of off)m.visible=true;return c}
 function depth7(r,S,w,h,eyes){dm7=dm7||new T3.ShaderMaterial({side:T3.DoubleSide,uniforms:{n:{value:1}},vertexShader:'varying float z;void main(){vec4 p=vec4(position,1.);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\np=modelViewMatrix*p;z=-p.z;gl_Position=projectionMatrix*p;}',fragmentShader:'uniform float n;varying float z;void main(){float v=min(.9999,n/z)*255.;gl_FragColor=vec4(floor(v)/255.,fract(v),0.,1.);}'});dm7.uniforms.n.value=near7(cam7);
   const off=[],a=r.shadowMap.autoUpdate;S.traverse(m=>{if(m.isMesh&&m.visible&&!solid7(m)){m.visible=false;off.push(m)}});
   r.shadowMap.autoUpdate=false;S.overrideMaterial=dm7;r.setRenderTarget(null);if(eyes){r.setSize(w*2,h*2,false);r.setClearColor(0,1);r.clear();eyes.forEach((c,i)=>{r.setViewport(i%2*w,(i>>1)*h,w,h);r.render(S,c)});r.setViewport(0,0,w*2,h*2)}else{r.setSize(w,h,false);r.setClearColor(0,1);r.clear();r.render(S,cam7)}S.overrideMaterial=null;r.shadowMap.autoUpdate=a;for(const m of off)m.visible=true;
@@ -2784,23 +2788,27 @@ highp vec2 v;
 int see(sampler2D s,highp vec2 u,highp vec2 x,highp vec2 a,highp vec2 b,highp float q){highp float m=.012+.02*q,c=0.;highp vec2 g=vec2(0.);bool near=false,off=false;
 for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){highp vec2 y=clamp((floor(u/x)+.5+vec2(i,j))*x,a,b);highp vec4 r=texture2D(s,y);highp float e=r.r+r.g/255.-q;if(e>m)near=true;else if(e<-m)off=true;else{g+=y;c+=1.;}}
 v=c>0.?g/c:u;if(!near&&!off)v=clamp(u,a,b);return near?(c>0.?1:0):c>0.?2:0;}
+// lamplight and mist are painted over the finished picture, so a corner picture needs them added: how much, going by what is round about
+vec3 up(vec3 c){return pow(max(c,vec3(0.)),vec3(1./2.2));}
+vec3 glow(highp vec2 u){vec3 a=vec3(0.),b=vec3(.001);for(int i=0;i<17;i++){highp float r=i==0?0.:i<9?5.:11.,f=float(i)*.7854+r;highp vec2 y=clamp(u+vec2(cos(f),sin(f))*r*p,0.,1.);vec4 k=texture2D(st,y);vec3 m=up(texture2D(t,y).rgb),e=step(m,vec3(.96))*step(.99,k.a);a+=max(vec3(0.),m-up(k.rgb))*e;b+=e;}return a/b;}
 void main(){highp vec4 h=C*w;highp vec2 u=h.xy/h.w*.5+.5;highp float q=w.w<.5?0.:min(.9999,n/h.w);vec3 c=texture2D(t,u).rgb;
-if(k>0){int r=see(d,u,p,p,1.-p,q);if(k==2&&w.w<.5&&texture2D(st,u).a>.003)r=0;if(r==2)c=texture2D(t,v).rgb;else if(k==2&&w.w<.5)c=texture2D(tb,u).rgb;else{highp vec2 v0=v;bool done=false;vec3 l=max(vec3(0.),min(vec3(.4),texture2D(t,u).rgb-texture2D(st,u).rgb));if(texture2D(st,u).a<.99)l=vec3(0.);
+if(k>0){int r=see(d,u,p,p,1.-p,q);if(k==2&&w.w<.5&&texture2D(st,u).a>.003)r=0;if(r==2)c=texture2D(t,v).rgb;else if(k==2&&w.w<.5)c=texture2D(tb,u).rgb;else if(k==3&&w.w<.5)c=pow(up(texture2D(tb,u).rgb)+glow(u),vec3(2.2));else{highp vec2 v0=v;bool done=false;vec3 l=glow(u);
 for(int z=0;z<4;z++){int i=0;highp mat4 A=E[0];if(z==0)i=o[0];else if(z==1)i=o[1];else if(z==2)i=o[2];else i=o[3];if(i==1)A=E[1];else if(i==2)A=E[2];else if(i==3)A=E[3];
-highp vec4 f=A*w;highp vec2 y=f.xy/f.w*.5+.5,Q=vec2(i==1||i==3?.5:0.,i>1?.5:0.);highp float e=w.w<.5?0.:min(.9999,n/f.w);if(y.x<0.||y.x>1.||y.y<0.||y.y>1.)continue;if(see(ds,Q+.5*y,pe,Q+pe,Q+.5-pe,e)==2){c=texture2D(ts,v).rgb+l;done=true;break;}}
+highp vec4 f=A*w;highp vec2 y=f.xy/f.w*.5+.5,Q=vec2(i==1||i==3?.5:0.,i>1?.5:0.);highp float e=w.w<.5?0.:min(.9999,n/f.w);if(y.x<0.||y.x>1.||y.y<0.||y.y>1.)continue;if(see(ds,Q+.5*y,pe,Q+pe,Q+.5-pe,e)==2){c=pow(up(texture2D(ts,v).rgb)+l,vec3(2.2));done=true;break;}}
 if(!done&&r==1)c=texture2D(t,v0).rgb;}}
 gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <encodings_fragment>
 }`;
+let back8=null;
 const room8=new T3.Scene(),cam8=cam.clone(),eye8=new T3.Mesh(new T3.PlaneGeometry(2,2),new T3.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:U8,vertexShader:'uniform mat4 iP,M;varying highp vec4 w;void main(){vec4 r=iP*vec4(position.xy,1.,1.);w=vec4(mat3(M)*(r.xyz/r.w),0.);gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:look9})),
   form8=new T3.Mesh(new T3.BufferGeometry(),new T3.ShaderMaterial({side:T3.DoubleSide,uniforms:U8,vertexShader:'varying highp vec4 w;void main(){w=vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:look9}));
 eye8.frustumCulled=form8.frustumCulled=false;eye8.renderOrder=-1;form8.visible=false;room8.matrixAutoUpdate=false;room8.add(eye8,form8);
 function look8(c){const k=c.cam||cam,put=(n,z,near)=>{U8[n].value?.dispose();const x=U8[n].value=new T3.CanvasTexture(z||mk(2,2));x.generateMipmaps=false;x.minFilter=x.magFilter=near?T3.NearestFilter:T3.LinearFilter;if(!near)x.encoding=T3.sRGBEncoding;return x.image};
   U8.t.value=skyTex;U8.C.value.multiplyMatrices(k.projectionMatrix,k.matrixWorldInverse);U8.n.value=near7(k);UN.pv.value.copy(U8.C.value);
   put('st',c.shape&&c);const a=put('d',c.dep,1);put('ts',c.eyes?.c);const b=put('ds',c.eyes?.dep,1);U8.p.value.set(1/a.width,1/a.height);U8.pe.value.set(1/b.width,1/b.height);if(c.eyes)c.eyes.view.forEach((m,i)=>U8.E.value[i].multiplyMatrices(k.projectionMatrix,m));
-  form8.geometry.dispose();form8.visible=!!c.shape;if(c.shape)form8.geometry=c.shape;U8.k.value=c.shape?c.open?2:1:0}
-function rend8(){cam8.copy(cam);cam8.near=8;cam8.far=600;cam8.updateProjectionMatrix();cam8.updateMatrixWorld();U8.iP.value.copy(cam8.projectionMatrixInverse);U8.M.value.copy(cam8.matrixWorld);U8.tb.value=out8;
+  form8.geometry.dispose();form8.visible=!!c.shape;if(c.shape)form8.geometry=c.shape;U8.k.value=c.shape?c.open?2:c.back?3:1:0;back8?.dispose();back8=null;if(c.back){back8=new T3.CanvasTexture(c.back);back8.encoding=T3.sRGBEncoding;back8.generateMipmaps=false;back8.minFilter=T3.LinearFilter}}
+function rend8(){cam8.copy(cam);cam8.near=8;cam8.far=600;cam8.updateProjectionMatrix();cam8.updateMatrixWorld();U8.iP.value.copy(cam8.projectionMatrixInverse);U8.M.value.copy(cam8.matrixWorld);U8.tb.value=back8||out8;
   const i=(cam.position.x>base.x?1:0)+(cam.position.y>base.y?2:0);U8.o.value=[i,i^2,i^1,i^3];ren.autoClear=false;ren.clear();if(U8.t.value){ren.render(room8,cam8);ren.clearDepth()}ren.render(stage,cam);ren.autoClear=true}
 const drop7=({S,en,pm})=>{en.dispose();pm.dispose();S.traverse(m=>{if(m.isMesh){m.geometry.dispose();for(const q of Array.isArray(m.material)?m.material:[m.material]){for(const k of ['map','bumpMap','emissiveMap','alphaMap'])q[k]?.dispose();q.dispose()}}if(m.isLight)m.shadow?.map?.dispose()})};
 // The first visit to a room has to build its materials for the graphics card, which can take seconds. That is started here
@@ -3205,7 +3213,7 @@ async function start(d){
   __loadTo(.94,'Nearly there');await tick(60);for(let i=0;i<260;i++){go4();rest4()}step();chips();
   allIn=done();if(allIn)say('All tidy. Shake it whenever you like.');
   // on a first visit the graphics card has everything to prepare: let it work on all of it at once, with the page still alive
-  if(W){$('loadt').textContent='Warming the room';ready7(scene);const f=shelf7();await calm7(()=>ready7(scene));await calm7(f)}
+  if(W){$('loadt').textContent='Warming the room';ready7(scene);form8.visible=!flat8();const f=shelf7(),f8=shelf7(room8,cam8);form8.visible=false;await calm7(()=>ready7(scene));await calm7(f);await calm7(f8)}
   cam.position.copy(base);if(W)try{const q=$('say').textContent;openBook(books[0]);while(hero.todo.length)hero.todo.shift()();hero.o=hero.a=hero.l=1;heroStep();draw();endBook();$('cx').hidden=true;$('sr').textContent='';say(q);Z.goal=null;if(calm)draw()}catch(e){console.warn(e);hero&&endBook()}
   setTimeout(prepSounds,900);$('load').hidden=true;for(const e of busy)e.inert=false;if(phone&&!allIn)say(needTap?'Tap Shake it once to turn on phone shaking.':'Shake your phone, or drag a book to a shelf.');const ro=new ResizeObserver(size);ro.observe(cv);requestAnimationFrame(n=>{last=n;draw();cv.style.visibility='';frame(n)});
   self.__shelf={takes,live,WANT,snd:()=>({ac,sound}),lampL,beams,gar,garB,lampAt:()=>{const q=V();if(lampKind)(lampKind==="bank"?bank.children.find(c=>c.type==="Group"):pend).getWorldPosition(q);q.y+=lampKind==="bank"?.25:.5;q.project(cam);return{kind:lampKind,xy:[(q.x+1)/2*W,(1-q.y)/2*H]}},world,loose,REST,wake,proof:(i,bk)=>{const c=on(mk(400,600),4,()=>{const b=books[i];R(0,0,100,150,COL[b.c]);g.translate(50,75);coverArt(b,100,150,bk)});return c.toDataURL()},lit:()=>{dark=0;wake2=1},UN,finish:cheer,phase:()=>{sunDue=0;skyDue=0},stage,say:()=>$('say').textContent,stepTo,size:()=>unit,xy:b=>{const q=b.pos.clone().project(cam);return[(q.x+1)/2*W,(1-q.y)/2*H]},step,draw,books,openBook,orns,setMode,Z,zoomAt,TOP,tags,labels:()=>labels,fill:()=>{const o={};for(const k of MODES){mode=k;label();o[k]=[labels.join('|'),Array.from({length:8},(_,i)=>+(books.filter(b=>b.tg===i).reduce((s,b)=>s+b.t,0)/IW).toFixed(2))]}mode='';label();return o},color:()=>ghost.material.color.clone().convertLinearToSRGB().getHexString(),info:()=>({rows:rows.map(r=>r.length),loose:loose.length,lite,calls:ren.info.render.calls,XL})}}

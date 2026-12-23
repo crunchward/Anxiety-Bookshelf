@@ -1041,8 +1041,8 @@ clay:['{float a=f31(vOp*4.),b=n31(vOp*58.),t=smoothstep(.52,.72,f31(vOp*3.1+7.))
 stone:['{float a=f31(vOp*7.),b=n31(vOp*44.);diffuseColor.rgb*=.4+a*.85+b*.2;}','f31(P*9.)+n31(P*36.)*.3','.085'],
 glaze:['{float a=f31(vOp*3.),b=smoothstep(.9,.95,n31(vOp*22.))*.6;diffuseColor.rgb*=.78+a*.42;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.06,.04),b*.55);}','n31(P*5.)','.012']};
 function real(m,o={}){m.onBeforeCompile=s=>{Object.assign(s.uniforms,UN);
-    s.vertexShader='varying vec3 vWp;varying vec3 vOp;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 wpq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwpq=instanceMatrix*wpq;\n#endif\nvWp=(modelMatrix*wpq).xyz;vOp=transformed*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));');
-    let f=GL_HEAD+s.fragmentShader;if(o.wear)f=f.replace('#include <color_fragment>','#include <color_fragment>\n{vec2 q=abs(fract(vUv)-.5)*2.;float n=sin(vWp.x*7.3+vWp.y*5.1)*.5+sin(vWp.x*19.+vWp.z*13.+vWp.y*17.)*.5;float e=smoothstep(.93,1.,q.y+n*.022);if(vUv.x<=1.001&&vUv.y<=1.001)diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.9+vec3(.02,.012,.005),e*.5);}');if(o.sharp)f=f.replace('#include <map_fragment>',T3.ShaderChunk.map_fragment.replace('texture2D( map, vUv )','texture2D( map, vUv, -0.8 )'));
+    s.vertexShader='varying vec3 vWp;varying vec3 vOp;\n'+(o.wear?'attribute float edg;varying float vEd;\n':'')+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+(o.wear?'vEd=edg;':'')+'vec4 wpq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwpq=instanceMatrix*wpq;\n#endif\nvWp=(modelMatrix*wpq).xyz;vOp=transformed*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));');
+    let f=(o.wear?'varying float vEd;\n':'')+GL_HEAD+s.fragmentShader;if(o.wear)f=f.replace('#include <color_fragment>','#include <color_fragment>\n{float n=sin(vWp.x*7.3+vWp.y*5.1)*.5+sin(vWp.x*19.+vWp.z*13.+vWp.y*17.)*.5;float e=smoothstep(.93,1.,abs(vEd-1.5)*2.+n*.022);if(vEd>.5)diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.9+vec3(.02,.012,.005),e*.5);}');if(o.sharp)f=f.replace('#include <map_fragment>',T3.ShaderChunk.map_fragment.replace('texture2D( map, vUv )','texture2D( map, vUv, -0.8 )'));
     if(o.skin)f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+SKIN[o.skin][0]).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float sk0='+SKIN[o.skin][1].replace(/P/g,'vOp')+';vec3 dp1=dFdx(-vViewPosition),dp2=dFdy(-vViewPosition);vec2 dh=vec2(dFdx(sk0),dFdy(sk0))*'+SKIN[o.skin][2]+';vec3 r1=cross(dp2,normal),r2=cross(normal,dp1);float dt=dot(dp1,r1);vec3 gd=sign(dt)*(dh.x*r1+dh.y*r2);normal=normalize(abs(dt)*normal-gd);}').replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+(SKIN[o.skin][3]||''));
     if(o.rep)f=f.replace('#include <bumpmap_pars_fragment>',T3.ShaderChunk.bumpmap_pars_fragment.replace(/bumpMap, vUv/g,`bumpMap, vUv*vec2(${o.rep[0].toFixed(3)},${o.rep[1].toFixed(3)})`));
     if(o.foil)f=f.replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nfloat foil=smoothstep(.27,.13,distance(diffuseColor.rgb,vec3(.72,.44,.11)));metalnessFactor=mix(metalnessFactor,.55,foil);roughnessFactor=mix(roughnessFactor,.34,foil);');
@@ -1322,8 +1322,12 @@ function build(b){
 
 /* ---------- shelf and table ---------- */
 const oakM=[0,1,2].map(i=>{const [c,n]=timber(1024,256,i*7.3+1,[30,16,9],[82,48,28],[134,88,54]);return real(new T3.MeshPhysicalMaterial({map:c,bumpMap:n,bumpScale:.01,roughness:.5,clearcoat:.4,clearcoatRoughness:.26}),{wear:1})});
+// grain at one true size on every piece: it runs along axis a, and carries on round the edge from one face to the next
+function grain(G,a=0,off=0){const p=G.attributes.position,u=G.attributes.uv,n=G.attributes.normal,at=(t,i,k)=>k?t.getY(i):t.getX(i);
+  for(let i=0;i<p.count;i++){const A=at(p,i,a),B=at(p,i,1-a),Z=p.getZ(i),end=Math.abs(at(n,i,a))>.9;u.setXY(i,(end?B:A)/8.6+off*.37,(end?Z:Z-B)/2.15+off*.61)}return G}
 function board(w,h,d,x,y,z,i,vert){
   const G=new T3.BoxGeometry(vert?h:w,vert?w:h,d);if(vert)G.rotateZ(Math.PI/2);
+  {const u=G.attributes.uv,e=new Float32Array(u.count);for(let k=0;k<e.length;k++)e[k]=1+u.getY(k);G.setAttribute('edg',new T3.BufferAttribute(e,1))}grain(G,h>w&&h>d?1:0,x*.7+y);
   const m=new T3.Mesh(G,oakM[i%3]);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;stage.add(m);return m}
 const boards=[-CW/2+FS/2,0,CW/2-FS/2].map((x,i)=>board(FS,CHT-PL,DP,x,PL+(CHT-PL)/2,0,i,true));
 for(let i=0;i<=ROWS;i++)for(const c of [-1,1])boards.push(board(IW,F,DP,c*(IW+FS)/2,PL+F/2+i*(RH+F),-.01,i+(c>0?1:0)));
@@ -1331,7 +1335,7 @@ const ZT=10.2;
 const desk=new T3.Mesh(new T3.BoxGeometry(80,.6,ZT+16),(real(new T3.MeshPhysicalMaterial({color:'#fff',roughness:.46,clearcoat:.45,clearcoatRoughness:.2}),{table:1,skin:'desk'})));desk.position.set(0,-.3,(ZT+12.2)/2);desk.receiveShadow=true;stage.add(desk);
 /* ---------- where the table meets the room: a moulded sill, and frames that shape the light ---------- */
 const sill={},panes3=new T3.Group();{const s=new T3.Shape();s.moveTo(-.6,-.4);s.lineTo(.16,-.4);s.lineTo(.16,.42);s.quadraticCurveTo(.14,.52,.05,.54);s.lineTo(.05,.86);s.quadraticCurveTo(.07,.95,.2,.96);s.quadraticCurveTo(.3,1.0,.3,1.06);s.quadraticCurveTo(.3,1.14,.2,1.15);s.lineTo(-.6,1.15);s.closePath();
-  const G=new T3.ExtrudeGeometry(s,{depth:80,bevelEnabled:false,curveSegments:8});G.rotateY(-Math.PI/2);G.translate(40,0,-2.02);const u=G.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*.07,u.getY(i)*.5);
+  const G=new T3.ExtrudeGeometry(s,{depth:80,bevelEnabled:false,curveSegments:8});G.rotateY(-Math.PI/2);G.translate(40,0,-2.02);grain(G);
   const put=(k,m)=>{const q=new T3.Mesh(G,m);q.receiveShadow=true;q.visible=false;q.raycast=()=>{};q.userData.air=1;stage.add(q);sill[k]=q};
   put('oak',real(new T3.MeshStandardMaterial({map:oakM[1].map,bumpMap:oakM[1].bumpMap,bumpScale:.01,roughness:.6})));put('paint',real(new T3.MeshStandardMaterial({roughness:.55})));
   sill.line=new T3.Mesh(new T3.CylinderGeometry(.035,.035,80,8),gilt0());sill.line.rotation.z=Math.PI/2;sill.line.position.set(0,.48,-1.85);sill.line.raycast=()=>{};stage.add(sill.line);stage.add(panes3)}
@@ -1949,26 +1953,27 @@ const carve=(d,w=7)=>{g.save();g.translate(2.5,3.5);l(d,'#1a0905',w+2);g.restore
 const petal=(x,y,n,a)=>at2(x,y,1,()=>{const d=`M0 0Q${n*.4} ${-n*.36} ${n} 0Q${n*.4} ${n*.36} 0 0Z`;g.save();g.translate(1.5,2.5);p(d,'#1a0905');g.restore();p(d,'#cf9a40');l(`M2 0H${n*.7}`,'#f8dd94',1.4)},a);
 const daisy=(x,y,r)=>{for(let i=0;i<8;i++)petal(x,y,r,i*Math.PI/4);C(x,y,r*.32,'#f3d283');C(x+1,y+1,r*.2,'#a8742c')};
 const strip=(map,w,h,x,y,z,n)=>{const m=map.clone();m.needsUpdate=true;m.onUpdate=null;m.repeat.set(n,1);const q=new T3.Mesh(new T3.PlaneGeometry(w,h),real(new T3.MeshStandardMaterial({map:m,roughness:.5}),{foil:1}));q.position.set(x,y,z);q.receiveShadow=true;stage.add(q);return q};
-const keep=f=>{const c=mk(512,128);on(c,1,f);const x=new T3.CanvasTexture(c);x.encoding=T3.sRGBEncoding;x.anisotropy=aniso;x.wrapS=T3.RepeatWrapping;return x};
+const keep=(f,w=512)=>{const c=mk(w,128);on(c,1,f);const x=new T3.CanvasTexture(c);x.encoding=T3.sRGBEncoding;x.anisotropy=aniso;x.wrapS=T3.RepeatWrapping;return x};
 const vine=keep(()=>{wood(0,0,512,128,'#3d2616','#26160c',true);R(0,0,512,5,'#c08a35');R(0,123,512,5,'#c08a35');R(0,5,512,3,'#0006');
   carve('M-20 96C60 110 90 20 160 34C214 46 200 100 164 92C140 86 146 60 164 64M532 96C452 110 422 20 352 34C298 46 312 100 348 92C372 86 366 60 348 64M160 34C200 24 226 40 256 64M352 34C312 24 286 40 256 64',8);
   for(const s of [-1,1])for(const [x,y,n,a] of [[60,78,34,-1.9],[92,52,34,.9],[128,34,28,-1.2],[196,52,30,-.4],[34,94,28,.9],[190,92,26,.7]])petal(256+s*(256-x),y,n,s>0?a:Math.PI-a);daisy(256,64,38);daisy(0,64,24);daisy(512,64,24)});
 const lipT=keep(()=>{wood(0,0,512,128,'#4a2f1b','#2c1a0e',true);R(0,0,512,8,'#c08a35');R(0,120,512,8,'#c08a35');for(let i=0;i<8;i++){const x=i*64+32;carve(`M${x-24} 22Q${x-26} 96 ${x} 104Q${x+26} 96 ${x+24} 22`,6);E(x+1,58,13,26,'#1a0905');E(x,54,12,25,'#cf9a40');E(x-3,46,4,12,'#f8dd94');carve(`M${x+32} 26V96`,5)}});
-const panelT=keep(()=>{wood(0,0,512,128,'#4a2f1b','#2a180c',true);carve('M24 22H488V106H24Z',5);carve('M150 64C110 20 70 40 78 66C84 88 110 84 106 66M362 64C402 20 442 40 434 66C428 88 402 84 406 66M150 64H200M362 64H312',6);for(const [x,a] of [[132,2.4],[132,-2.4],[380,.74],[380,-.74],[206,3.1],[306,0]])petal(x,64,34,a);daisy(256,64,32)});
+const PW=Math.min(2048,Math.round((CW-.6)/3/(PL-.24)*128)),panelT=keep(()=>{wood(0,0,PW,128,'#4a2f1b','#2a180c',true);carve(`M24 22H${PW-24}V106H24Z`,5);const n=Math.max(1,Math.round((PW-70)/400)),s=(PW-70)/n;
+  for(let i=0;i<n;i++){g.save();g.translate(PW/2+(i-(n-1)/2)*s-256,0);carve('M150 64C110 20 70 40 78 66C84 88 110 84 106 66M362 64C402 20 442 40 434 66C428 88 402 84 406 66M150 64H200M362 64H312',6);for(const [x,a] of [[132,2.4],[132,-2.4],[380,.74],[380,-.74],[206,3.1],[306,0]])petal(x,64,34,a);daisy(256,64,32);if(i)daisy(256-s/2,64,15);g.restore()}},PW);
 const cols=[-CW/2+FS/2,0,CW/2-FS/2];
 // fluted columns with stepped capitals and bases
-const reed=[];for(const x of cols)for(const k of [-1,0,1])reed.push([x+k*FS*.28,PL+(CHT-PL)/2,FR+.02]);many(new T3.CylinderGeometry(FS*.115,FS*.115,CHT-PL-.5,10),oakM[1],reed);
+const reed=[];for(const x of cols)for(const k of [-1,0,1])reed.push([x+k*FS*.28,PL+(CHT-PL)/2,FR+.02]);{const G=new T3.CylinderGeometry(FS*.115,FS*.115,CHT-PL-.5,10),u=G.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getY(i)*(CHT-PL-.5)/8.6,u.getX(i)*FS*.72/2.15);many(G,oakM[1],reed)}
 for(const x of cols){for(const [w,h,y,d] of [[FS+.2,.12,CHT-.055,.2],[FS+.1,.1,CHT-.17,.14],[FS+.2,.16,PL+.08,.2],[FS+.1,.1,PL+.21,.14]])board(w,h,d*2,x,y,FR,2)}
 const ros=[],pet=[],vol=[];for(const x of cols)for(let i=0;i<=ROWS;i++){const y=i===ROWS?CHT-.4:PL+F/2+i*(RH+F)+(i?0:.36);ros.push([x,y,FR+.13]);for(let k=0;k<8;k++)pet.push([x+Math.cos(k*.785)*.14,y+Math.sin(k*.785)*.14,FR+.1]);if(i===ROWS)for(const s of [-1,1])vol.push([x+s*(FS/2+.02),CHT-.2,FR+.14])}
 many(new T3.SphereGeometry(.085,14,10),gilt,ros);many(new T3.SphereGeometry(.068,10,8),gilt,pet);many(new T3.TorusGeometry(.1,.035,8,20),gilt,vol);
 // carved lip along every shelf
 for(let i=0;i<=ROWS;i++)for(const c of [-1,1])strip(lipT,IW,F*.92,c*(IW+FS)/2,PL+F/2+i*(RH+F),FR+.012,IW/F/4);
 // frieze, dentils and moulded cornice
-const fz=new T3.Mesh(new T3.BoxGeometry(CW-.02,TOPY-CHT-.16,DP-.04),oakM[1]);fz.position.set(0,(CHT+TOPY)/2-.08,0);fz.castShadow=fz.receiveShadow=true;stage.add(fz);
+const fz=new T3.Mesh(grain(new T3.BoxGeometry(CW-.02,TOPY-CHT-.16,DP-.04),0,3),oakM[1]);fz.position.set(0,(CHT+TOPY)/2-.08,0);fz.castShadow=fz.receiveShadow=true;stage.add(fz);
 strip(vine,CW,.6,0,CHT+.32,FR+.02,CW/2.4);
 const dent=[];for(let x=-CW/2+.12;x<CW/2;x+=.3)dent.push([x,CHT+.71,FR+.08]);many(new T3.BoxGeometry(.17,.14,.16),real(new T3.MeshStandardMaterial({color:new T3.Color('#8a5230').convertSRGBToLinear(),roughness:.45}),{skin:'wood'}),dent);
 {const s=new T3.Shape();s.moveTo(-DP,0);s.lineTo(.12,0);s.lineTo(.12,.05);s.quadraticCurveTo(.16,.16,.34,.18);s.lineTo(.34,.22);s.lineTo(.4,.22);s.lineTo(.4,.3);s.lineTo(-DP,.3);s.closePath();
- const L=CW+.84,G=new T3.ExtrudeGeometry(s,{depth:L,bevelEnabled:false,curveSegments:8});G.rotateY(-Math.PI/2);G.translate(L/2,TOPY-.3,FR);const u=G.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*.07,u.getY(i)*.5);const m=new T3.Mesh(G,oakM[2]);m.castShadow=m.receiveShadow=true;stage.add(m);boards.push(m)}
+ const L=CW+.84,G=new T3.ExtrudeGeometry(s,{depth:L,bevelEnabled:false,curveSegments:8});G.rotateY(-Math.PI/2);G.translate(L/2,TOPY-.3,FR);grain(G);const m=new T3.Mesh(G,oakM[2]);m.castShadow=m.receiveShadow=true;stage.add(m);boards.push(m)}
 const edge=new T3.Mesh(new T3.CylinderGeometry(.035,.035,CW+.84,8),gilt);edge.rotation.z=Math.PI/2;edge.position.set(0,TOPY-.1,FR+.385);stage.add(edge);
 // gallery rail behind the ornaments, with finials
 const spin=[];for(let x=-CW/2+.5;x<=CW/2-.49;x+=(CW-1)/34)spin.push([x,TOPY,-FR+.16]);many(turn([0,0],[.07,0],[.07,.05],[.03,.1],[.075,.24],[.03,.38],[.06,.46],[0,.46]),gilt,spin);

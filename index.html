@@ -2751,7 +2751,7 @@ function real(m,o={}){m.onBeforeCompile=s=>{Object.assign(s.uniforms,UN);
     f=f.replace('#include <aomap_fragment>',`#include <aomap_fragment>
       float ao=1.;vec3 w=vWp;
       if(abs(w.x)<${(CW/2).toFixed(2)}&&w.y>${PL.toFixed(2)}&&w.y<${CHT.toFixed(2)}&&w.z<${(FR+.02).toFixed(2)}){
-        float dz=clamp((${FR.toFixed(2)}-w.z)/${DP.toFixed(2)},0.,1.),row=fract((w.y-${(PL+F).toFixed(2)})/${(RH+F).toFixed(2)})*${(RH+F).toFixed(2)};
+        float dz=clamp((${FR.toFixed(2)}-w.z)/${DP.toFixed(2)},0.,1.),row=fract((w.y-${(PL+F-.005).toFixed(3)})/${(RH+F).toFixed(2)})*${(RH+F).toFixed(2)};
         ao=mix(1.,.34,smoothstep(.0,.75,dz))*mix(.42,1.,smoothstep(${RH.toFixed(2)},${(RH-.95).toFixed(2)},row))*mix(.62,1.,smoothstep(0.,.35,row));}
       else if(w.y<.06){float d=max(max(abs(w.x)-${(CW/2+.2).toFixed(2)},0.),max(w.z-${(FR+.2).toFixed(2)},0.));ao=mix(.3,1.,smoothstep(0.,1.7,d));}
       vec3 wn=inverseTransformDirection(normal,viewMatrix);
@@ -4325,7 +4325,7 @@ function split(list,keyOf){const gs=[];for(const b of list){const k=keyOf(b),q=g
   const f=(i,k)=>{if(k===0)return i===n?[0]:[1e9];if(memo[k][i])return memo[k][i];let best=[1e9];for(let j=i+1;j<=n-k+1;j++){const r=f(j,k-1),c=(S[j]-S[i])**4+r[0];if(c<best[0])best=[c,j,...r.slice(1)]}return memo[k][i]=best};
   let a=0;return f(0,8).slice(1).map(z=>{const q=gs.slice(a,z);a=z;return q})}
 const LW=MEDIA||N<60?Math.min(1180,Math.round(IW*.84/.68*132*.98)):1180,TW=IW*(LW<1180?.84:.68),tags=Array.from({length:8},(_,i)=>{const m=new T3.Mesh(new T3.BoxGeometry(TW,.68,.05),new T3.MeshStandardMaterial({roughness:.95,color:new T3.Color(.62,.6,.55)}));m.position.set(x0(i)+IW/2,yOf(i)-F/2+(i>5?.13:-.03),FR+(i>5?.21:.07));m.castShadow=true;m.visible=false;
-  const bar=(w,h,x,y,z=.035,d=.08)=>{const f=new T3.Mesh(new T3.BoxGeometry(w,h,d),gilt);f.position.set(x,y,z);f.castShadow=true;m.add(f)};bar(TW+.2,.86,0,0,-.03,.04);bar(TW+.2,.085,0,.385);bar(TW+.2,.085,0,-.385);for(const s of [-1,1]){bar(.085,.8,s*(TW/2+.055),0);bar(.34,.3,s*(TW/2+.24),0,-.01,.05);const q=new T3.Mesh(new T3.SphereGeometry(.075,12,8),gilt);q.scale.z=.6;q.position.set(s*(TW/2+.28),0,.03);m.add(q)}stage.add(m);return m});
+  const bar=(w,h,x,y,z=.035,d=.08)=>{const f=new T3.Mesh(new T3.BoxGeometry(w,h,d),gilt);f.position.set(x,y,z);f.castShadow=true;m.add(f)};bar(TW+.2,.86,0,0,-.03,.04);bar(TW+.2,.085,0,.385);bar(TW+.2,.085,0,-.385);for(const s of [-1,1]){bar(.085,.8,s*(TW/2+.055),0,.03);bar(.34,.3,s*(TW/2+.24),0,-.01,.05);const q=new T3.Mesh(new T3.SphereGeometry(.075,12,8),gilt);q.scale.z=.6;q.position.set(s*(TW/2+.28),0,.03);m.add(q)}stage.add(m);return m});
 function label(){
   let names=[],fill=[];
   if(mode==='colour'){books.forEach(b=>b.tg=b.c);names=MEDIA?[...CNAME.slice(0,7),'White']:CNAME;fill=COL}

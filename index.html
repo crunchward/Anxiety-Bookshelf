@@ -954,6 +954,7 @@ function jacket(b,k){
 
 /* ---------- three.js stage ---------- */
 let ren;
+cv.style.visibility='hidden'; // ornament portraits and warm-up pictures are drawn here while loading; shown once the shelf is ready
 try{ren=new T3.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){$('load').textContent='This browser can’t show 3D here. The earlier version of the bookshelf will still work.';throw e}
 ren.outputEncoding=T3.sRGBEncoding;ren.toneMapping=T3.ACESFilmicToneMapping;ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.type=T3.PCFSoftShadowMap;
 {let c=T3.ShaderChunk.lights_fragment_begin;const swap=(a,b)=>{if(!c.includes(a))console.error('no lamp hook',a);c=c.replace(a,b)};
@@ -3133,8 +3134,8 @@ function frame(n){
 /* ---------- start ---------- */
 async function thumbs(tick){ // little portraits for the tray
   const S=new T3.Scene(),c=new T3.PerspectiveCamera(26,1,.1,50);S.add(new T3.HemisphereLight('#fff','#a87',.9));S.environment=env('rain');const k=new T3.DirectionalLight('#fff3dd',1.6);k.position.set(-3,5,6);S.add(k);ren.setPixelRatio(1);ren.setSize(144,144,false);ren.setClearColor('#2c3a3e');
-  let no=0;for(const b of orns){__loadTo(.43+.32*no/orns.length,`Dusting the ornaments, ${++no} of ${orns.length}`);await tick(0);const m=new T3.Group(),q=new T3.Group();Object.assign(b,b.o(q));{const f=airy(new T3.Mesh(new T3.PlaneGeometry(b.t*1.45,b.d*1.5),footM));f.rotation.x=-Math.PI/2;f.position.set(.05,.012,.06);q.add(f)}if(b.tick)for(let i=1;i<40;i++)b.tick(i);q.position.y=-b.h/2;m.add(q);m.position.y=200;m.visible=false;q.traverse(o=>{if(o.isMesh){o.userData.b=b;}});b.mesh=m;m.visible=true;S.add(m)}
-  __loadTo(.6,'Dusting the ornaments');await calm7(shelf7(S,c));for(const b of orns)S.remove(b.mesh);ren.setPixelRatio(1);ren.setSize(144,144,false);ren.setClearColor('#2c3a3e');
+  let no=0;for(const b of orns){__loadTo(.43+.32*no/orns.length,(no++,'Setting up the shelf'));await tick(0);const m=new T3.Group(),q=new T3.Group();Object.assign(b,b.o(q));{const f=airy(new T3.Mesh(new T3.PlaneGeometry(b.t*1.45,b.d*1.5),footM));f.rotation.x=-Math.PI/2;f.position.set(.05,.012,.06);q.add(f)}if(b.tick)for(let i=1;i<40;i++)b.tick(i);q.position.y=-b.h/2;m.add(q);m.position.y=200;m.visible=false;q.traverse(o=>{if(o.isMesh){o.userData.b=b;}});b.mesh=m;m.visible=true;S.add(m)}
+  __loadTo(.75,'Setting up the shelf');await calm7(shelf7(S,c));for(const b of orns)S.remove(b.mesh);ren.setPixelRatio(1);ren.setSize(144,144,false);ren.setClearColor('#2c3a3e');
   for(const b of orns){const m=b.mesh;await tick(0);
     m.visible=true;S.add(m);const f=Math.max(b.h,b.t)*2.75;c.position.set(f*.22,200+f*.2,f);c.lookAt(0,200,0);ren.render(S,c);const z=document.createElement('canvas');z.width=z.height=144;z.getContext('2d').drawImage(cv,0,0);S.remove(m);m.visible=false;m.position.y=0;group.add(m);
     const e=document.createElement('button');e.id='o'+b.i;e.append(z,b.ti);e.onclick=()=>{audio();b.gu=false;b.no6=b.mode!=='away';b.mode==='away'?putOut(b,rv(7)):putAway(b)};$('tray').append(e)}
@@ -3168,7 +3169,7 @@ async function start(d){
   // on a first visit the graphics card has everything to prepare: let it work on all of it at once, with the page still alive
   if(W){$('loadt').textContent='Warming the room';ready7(scene);const f=shelf7();await calm7(()=>ready7(scene));await calm7(f)}
   cam.position.copy(base);if(W)try{const q=$('say').textContent;openBook(books[0]);while(hero.todo.length)hero.todo.shift()();hero.o=hero.a=hero.l=1;heroStep();draw();endBook();$('cx').hidden=true;$('sr').textContent='';say(q);Z.goal=null;if(calm)draw()}catch(e){console.warn(e);hero&&endBook()}
-  setTimeout(prepSounds,900);$('load').hidden=true;for(const e of busy)e.inert=false;if(phone&&!allIn)say(needTap?'Tap Shake it once to turn on phone shaking.':'Shake your phone, or drag a book to a shelf.');const ro=new ResizeObserver(size);ro.observe(cv);requestAnimationFrame(n=>{last=n;frame(n)});
+  setTimeout(prepSounds,900);$('load').hidden=true;for(const e of busy)e.inert=false;if(phone&&!allIn)say(needTap?'Tap Shake it once to turn on phone shaking.':'Shake your phone, or drag a book to a shelf.');const ro=new ResizeObserver(size);ro.observe(cv);requestAnimationFrame(n=>{last=n;draw();cv.style.visibility='';frame(n)});
   self.__shelf={takes,live,WANT,snd:()=>({ac,sound}),lampL,beams,gar,garB,lampAt:()=>{const q=V();if(lampKind)(lampKind==="bank"?bank.children.find(c=>c.type==="Group"):pend).getWorldPosition(q);q.y+=lampKind==="bank"?.25:.5;q.project(cam);return{kind:lampKind,xy:[(q.x+1)/2*W,(1-q.y)/2*H]}},world,loose,REST,wake,proof:(i,bk)=>{const c=on(mk(400,600),4,()=>{const b=books[i];R(0,0,100,150,COL[b.c]);g.translate(50,75);coverArt(b,100,150,bk)});return c.toDataURL()},lit:()=>{dark=0;wake2=1},UN,finish:cheer,phase:()=>{sunDue=0;skyDue=0},stage,say:()=>$('say').textContent,stepTo,size:()=>unit,xy:b=>{const q=b.pos.clone().project(cam);return[(q.x+1)/2*W,(1-q.y)/2*H]},step,draw,books,openBook,orns,setMode,Z,zoomAt,TOP,tags,labels:()=>labels,fill:()=>{const o={};for(const k of MODES){mode=k;label();o[k]=[labels.join('|'),Array.from({length:8},(_,i)=>+(books.filter(b=>b.tg===i).reduce((s,b)=>s+b.t,0)/IW).toFixed(2))]}mode='';label();return o},color:()=>ghost.material.color.clone().convertLinearToSRGB().getHexString(),info:()=>({rows:rows.map(r=>r.length),loose:loose.length,lite,calls:ren.info.render.calls,XL})}}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 </script></body></html>

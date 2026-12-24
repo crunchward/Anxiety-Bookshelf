@@ -27,7 +27,7 @@ select option{background:var(--paint);color:var(--ink)}
 #sr,h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body data-s="rain">
-<div id="pick" role="dialog" aria-modal="true" aria-labelledby="pkt"><div id="pkv" aria-hidden="true"><div><img id="pkw" alt=""><canvas id="pks"></canvas><canvas id="pkz"></canvas></div></div><div id="pkg"></div><div class="pktop"><h2 id="pkt" tabindex="-1">Anxiety bookshelf</h2><div id="pkc"></div><div id="pka"></div><button id="pkl" class="go" type="button" hidden></button></div></div>
+<div id="pick" role="dialog" aria-modal="true" aria-labelledby="pkt"><div id="pkv" aria-hidden="true"><div><img id="pkw" alt=""><canvas id="pks"></canvas><canvas id="pkz"></canvas></div></div><div id="pkg"></div><div class="pktop"><h2 id="pkt" tabindex="-1">Anxiety bookshelf</h2><div id="pkc"></div><div id="pka"></div><p class="tip4">Pick something to tidy</p><button id="pkl" class="go" type="button" hidden></button></div></div>
 <style>
 #pick{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:var(--paint);font-size:clamp(17px,min(.82vw,1.64vh),24px);--u:min(2.55vw,5.1vh)}
 #pick[hidden],#pick [hidden]{display:none}
@@ -48,7 +48,7 @@ select option{background:var(--paint);color:var(--ink)}
 .pktop{position:relative;flex:none;display:flex;align-items:center;gap:4px 22px;min-height:60px;padding:8px 14px 8px 22px;background:var(--paint)}
 #pkt{margin:0;font:800 1.45em/1.05 "Alegreya Sans","Gill Sans",Candara,sans-serif;outline:0}
 #pick .go{background:var(--acc);color:var(--dark);padding:0 20px}
-#pkl{margin-left:auto}
+#pkl,.tip4{margin-left:auto}.tip4{margin-block:0;margin-right:10px;white-space:nowrap}.pktop.ask .tip4{display:none}
 #pkc,#pka{display:flex;align-items:center;gap:2px 4px}
 #pkc p,#pka p{margin:0 8px 0 0}
 #pka .go{margin-right:4px}
@@ -56,7 +56,7 @@ select option{background:var(--paint);color:var(--ink)}
 #pkc button[aria-pressed=true]{color:var(--acc);box-shadow:inset 0 -3px var(--acc);border-radius:0}
 /* taller than wide: the window on top, then three rows of covers */
 @media(max-aspect-ratio:1/1){#pick{font-size:clamp(17px,2.2vw,22px);--u:min(calc((100vw - 40px)/11.4),calc((74dvh - 220px)/8.2))}#pkv{position:relative;inset:auto;flex:1 1 26vh;min-height:0}
-#pkg{flex:none;flex-direction:column;align-items:center;gap:calc(var(--u)*.12);padding:calc(var(--u)*.2) 0}#pkg>div{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:calc(var(--u)*.12) calc(var(--u)*.7 - 12px)}#pkg section{gap:calc(var(--u)*.42 - 12px)}#pkg button{padding:6px 6px 8px;gap:5px;text-shadow:none;align-items:flex-start}#pkg span::before{display:none}#pkg img{filter:none;box-shadow:none}
+#pkg{flex:none;flex-direction:column;align-items:center;gap:calc(var(--u)*.12);padding:calc(var(--u)*.2) 0}#pkg>div{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:calc(var(--u)*.12) calc(var(--u)*.7 - 12px)}#pkg section{gap:calc(var(--u)*.42 - 12px)}#pkg button{padding:6px 6px 8px;gap:5px;text-shadow:none}#pkg span::before{display:none}#pkg img{filter:none;box-shadow:none}
 .pktop{flex-wrap:wrap;padding:6px 12px 8px 16px;border-top:1px solid var(--line)}#pkt{flex:1;font-size:20px}#pick .go{padding:0 11px}#pkc,#pka{order:3;flex:1 0 100%;min-height:44px}.pktop.ask #pkl{display:block;visibility:hidden}}
 @media(max-width:559px) and (max-aspect-ratio:1/1){#pick{font-size:17px}.pktop.ask #pkt,.pktop.ask #pkl{display:none}#pka{flex-wrap:wrap;min-height:92px}#pka p{flex:1 0 100%;margin:0}}
 @media(max-height:500px) and (min-aspect-ratio:1/1){#pick{font-size:16px;--u:min(2.6vw,6vh)}.pktop{min-height:46px;padding:1px 6px 1px 14px}#pkt{font-size:20px}#pkg{padding-bottom:0}#pkg button{padding:4px 5px 5px;gap:3px}#pkg,#pkg section{gap:5px}#pkg{gap:12px}}
@@ -71,7 +71,7 @@ const COVERS={"books":["data:image/webp;base64,UklGRuJiAABXRUJQVlA4INZiAAAQzQGdA
 // the opening menu: every format on one page, how many, and a carry-on for a shelf that was left part way
 // the covers stand on the table in front of the snowy window: a sharp still, with live snow and city lights behind the window frames and the cat breathing on the seat
 self.__pick=new Promise(done=>{
-  const F={books:['Novels','books',2.6,1.85],ps5:['PS5','games',2.36,1.85],ps4:['PS4','games',2.36,1.85],ps3:['PS3','games',2.36,1.85],ps2:['PS2','games',2.6,1.85],ps1:['PS1','games',1.78,2.02],cd:['CD','CDs',1.8,2.02],tape:['Cassette','cassettes',2.3,1.48],vinyl:['Vinyl','records',2.62,2.6],vhs:['VHS','tapes',2.6,1.45],dvd:['DVD','DVDs',2.6,1.85]},
+  const F={books:['Books','books',2.6,1.85],ps5:['PS5','games',2.36,1.85],ps4:['PS4','games',2.36,1.85],ps3:['PS3','games',2.36,1.85],ps2:['PS2','games',2.6,1.85],ps1:['PS1','games',1.78,2.02],cd:['CD','CDs',1.8,2.02],tape:['Cassette','cassettes',2.3,1.48],vinyl:['Vinyl','records',2.62,2.6],vhs:['VHS','tapes',2.6,1.45],dvd:['DVD','DVDs',2.6,1.85]},
     ROWS=[[['Books',['books']],['Games',['ps5','ps4','ps3','ps2','ps1']]],[['Music',['cd','tape','vinyl']],['Films',['vhs','dvd']]]],
     $=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},json=k=>{try{return JSON.parse(get(k))}catch(e){return null}},SCENES='rain tree cabin snow garden train bed music cave nook'.split(' ');
   const POOL={"books":200,"ps1":200,"ps2":200,"ps3":200,"ps4":200,"ps5":200,"vinyl":200,"tape":200,"cd":200,"vhs":200,"dvd":200};
@@ -90,7 +90,7 @@ self.__pick=new Promise(done=>{
     if(!sel){$('pka').replaceChildren();return}
     const f=sel,k=n,go=but('Carry on',()=>end(f,k),'go');$('pka').replaceChildren(el('p','Your '+name(f,k)+' are still out.'),go,but(again(),()=>end(f,k,true)),but('Back',()=>{sel='';foot();document.querySelector(`#pkg [data-f=${f}]`).focus()}));go.focus()};
   $('pkg').replaceChildren(...ROWS.map(q=>{const d=el('div');d.append(...q.map(([t,fs])=>{const s=el('section');s.append(el('h3',t));for(const f of fs){const e=but('',()=>{if(left(f,n)){sel=f;foot()}else end(f,n,true)}),q=el('span');e.dataset.f=f;for(const u of COVERS[f]){const i=el('img');i.alt='';i.src=u;i.style=`--h:${F[f][2]};--d:${F[f][3]}`;q.append(i)}e.append(q,F[f][0]);s.append(e)}return s}));return d}));foot();
-  if(last){const [f,k]=last;$('pkl').hidden=false;$('pkl').textContent='Carry on: '+name(f,k);$('pkl').onclick=()=>end(f,k,!left(f,k))}
+  if(last){const [f,k]=last;$('pkl').hidden=false;document.querySelector('.tip4').hidden=true;$('pkl').textContent='Carry on: '+name(f,k);$('pkl').onclick=()=>end(f,k,!left(f,k))}
   try{for(const k of ['anxiety-shelf-view',...SCENES.map(x=>'anxiety-shelf-room-'+x)])localStorage.removeItem(k)}catch(e){} // small pictures an earlier version kept
   paint('rain');
   {const box=$('pkv'),fit=box.firstChild,cv=$('pks'),g=cv.getContext('2d'),cz=$('pkz'),z=cz.getContext('2d'),[CX,CY,CW,CH]=[2186, 470, 280, 122],calm=matchMedia('(prefers-reduced-motion:reduce)').matches,strip=new Image(),mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return c};
@@ -118,8 +118,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 canvas.on{cursor:grabbing}
 header{grid-area:2/2;display:flex;align-items:center;padding:8px 10px 8px 0;background:var(--paint);z-index:3}
 header select{field-sizing:content;padding-right:8px}
-@media(max-width:899px){body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}header{grid-area:1/1;padding:2px 4px}main{grid-area:2/1}header select{flex:1}}
-@media(max-height:500px) and (min-aspect-ratio:3/2){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 226px}main{grid-area:1/1/3/2}header{grid-area:1/2;flex-wrap:wrap;padding:4px 6px}header select{flex:1 1 100%;order:3}header button{flex:1 1 auto}}
+@media(max-width:899px){body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}header{grid-area:1/1;padding:2px 4px}main{grid-area:2/1}header select{flex:0 1 auto}#snd{margin-left:auto}}
+@media(max-height:500px) and (min-aspect-ratio:3/2){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 226px}main{grid-area:1/1/3/2}header{grid-area:1/2;flex-wrap:wrap;padding:4px 6px}header select{flex:1 1 100%;order:3}header button{flex:1 1 auto}#snd{margin-left:0}}
 </style>
 <header><h1>Anxiety bookshelf</h1>
 <button id="swap">Change shelf</button>
@@ -132,11 +132,13 @@ header select{field-sizing:content;padding-right:8px}
 .ldrow{display:flex;gap:9px;align-items:flex-end;height:104px;margin-bottom:16px;border-bottom:2px solid var(--line)}.ldrow img{height:82px;border-radius:1px;will-change:transform;animation:ldhop 1.6s cubic-bezier(.4,0,.3,1) infinite}.ldrow img:nth-child(2){animation-delay:.18s}.ldrow img:nth-child(3){animation-delay:.36s}
 .ldbar{position:relative;height:10px;margin-top:12px;overflow:hidden;background:var(--line)}.ldbar b{position:absolute;inset:0;background:var(--acc);transform:scaleX(.03);transform-origin:0 50%;transition:transform .5s linear}
 @keyframes ldhop{0%,45%,100%{transform:none}20%{transform:translateY(-17px) rotate(-5deg)}}@keyframes ldfade{50%{opacity:.4}}
+#load.side:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;align-content:center;padding:22px 24px}#load.side .ldrow{grid-row:1/4;height:auto;margin:0;border:0;align-items:center}#load.side .ldrow img{height:96px}#load.side #loadt{align-self:end;text-wrap:balance}
 #load.stop *{animation:none}
+footer .bar,header button,header select{transition:opacity .4s}footer[inert] .bar,header[inert] button,header[inert] select{opacity:.4}footer[inert] #say{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.ldbar b{transition:none}}
 #card{position:absolute;left:0;right:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 20px;background:#f1ece0;color:#1b100b;font-size:19px;line-height:1.4;-webkit-overflow-scrolling:touch}#card p{margin:0}#card h3{margin:10px 0 2px;font:700 18px/1.2 "Alegreya Sans","Gill Sans",Candara,sans-serif}#card h3:first-child{margin-top:0}#card ol{margin:0;padding-left:1.7em}#card li{padding:2px 0}
 #cx,#fv,#undo,#whole{position:absolute;background:var(--paint)}
-#cx{right:50%;bottom:16px;margin-right:3px}#fv{left:50%;bottom:16px;margin-left:3px}
+#cx{right:calc(50% - var(--mid,0px));bottom:16px;margin-right:3px}#fv{left:calc(50% + var(--mid,0px));bottom:16px;margin-left:3px}
 #fv svg{width:18px;height:18px;vertical-align:-3px;margin-right:7px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}#fv[aria-pressed=true]{color:var(--acc)}#fv[aria-pressed=true] svg{fill:currentColor}
 #undo{left:12px;top:12px}#whole{right:12px;top:12px}
 #pv{position:absolute;left:12px;top:12px;width:clamp(130px,21%,210px);padding:12px;background:var(--paint);pointer-events:none;transition:opacity .15s;z-index:2}
@@ -159,7 +161,7 @@ header select{field-sizing:content;padding-right:8px}
 </style>
 <div id="load" role="status"><div class="ldrow" aria-hidden="true"></div><p id="loadt">Getting things ready</p><div class="ldbar" aria-hidden="true"><b id="loadb"></b></div><p id="loadn" aria-hidden="true">&nbsp;</p></div><script>
 // loading screen: the hopping is a transform animation, which the browser keeps moving while the page is busy
-self.__pick.then(()=>{document.querySelector('.ldrow').replaceChildren(...self.__cover.map(u=>{const e=new Image();e.alt='';e.src=u;return e}));if(!document.getElementById('load').classList.contains('stop'))document.getElementById('loadt').textContent='Setting out your '+self.__what});
+self.__pick.then(()=>{document.querySelector('.ldrow').replaceChildren(...self.__cover.map(u=>{const e=new Image();e.alt='';e.src=u;return e}));document.getElementById('load').classList.toggle('side',self.__cover.length===1);if(!document.getElementById('load').classList.contains('stop'))document.getElementById('loadt').textContent='Setting out your '+self.__what});
 self.__loadTo=(k,note)=>{document.getElementById('loadb').style.transform=`scaleX(${k})`;if(note)document.getElementById('loadn').textContent=note};
 {const bad=()=>{const t=document.getElementById('loadt'),l=document.getElementById('load');if(!t||l.hidden)return;l.classList.add('stop');t.textContent='Something didn’t load.';document.getElementById('loadn').textContent='Check your connection, then refresh the page.'};
 addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT')bad()},true);addEventListener('unhandledrejection',bad)}
@@ -175,9 +177,9 @@ footer button[aria-pressed=true],#orn[aria-expanded=true]{color:var(--acc);box-s
 @media(min-width:900px) and (min-height:501px){.tr #tray{bottom:36px}.tr #say{width:100vw;max-width:none;opacity:.999}}
 @media(max-width:1239px){.lab span i{display:none}.lab{margin:0 4px;padding:0 4px 0 12px}footer button,header button,header select{padding-left:10px;padding-right:10px}#shake{padding:0 16px}}
 @media(max-width:1060px){footer button,header button,header select{padding-left:7px;padding-right:7px;font-size:17px}}
-@media(max-width:899px){footer{grid-area:3/1;padding:0 8px 6px}#say{position:static;max-width:none;height:48px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;padding:0 6px}#say.off{opacity:.999}.bar{gap:6px}.lab{border-right:0}}
+@media(max-width:899px){footer{grid-area:3/1;padding:0 8px 6px}#say{position:static;max-width:none;height:48px;display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance;line-height:1.15;padding:0 6px}#say.off{opacity:.999}.bar{gap:6px}.lab{border-right:0}}
 @media(max-width:619px){.bar{flex-wrap:wrap;gap:0}#shake,#one,#orn{flex:1 1 auto}.lab{order:5;flex:1 0 100%;margin:6px 0 0;padding:4px 4px 0;border-width:1px 0 0}.lab button{flex:1}}
-@media(max-height:500px) and (min-aspect-ratio:3/2){footer{grid-area:2/2;padding:0 8px 6px;overflow-y:auto}#say{position:static;height:auto;min-height:44px;max-width:none;padding:4px 6px;display:flex;align-items:center;font-size:16px;line-height:1.2;opacity:1!important}.bar{flex-wrap:wrap;gap:0}#shake{flex:1 0 100%;margin:0 0 2px}#one,#orn{flex:1 1 auto}.lab{order:5;flex:1 0 100%;flex-wrap:wrap;margin:4px 0 0;padding:4px 0 0;border-width:1px 0 0}.lab span{flex:1 0 100%;padding-left:8px}.lab button{flex:1}footer button{padding:0 8px}}
+@media(max-height:500px) and (min-aspect-ratio:3/2){footer{grid-area:2/2;padding:0 8px 6px;overflow-y:auto}#say{position:static;height:auto;min-height:62px;max-width:none;padding:4px 6px;display:flex;align-items:center;font-size:16px;line-height:1.2;opacity:1!important}.bar{flex-wrap:wrap;gap:0}#shake{flex:1 0 100%;margin:0 0 2px}#one,#orn{flex:1 1 auto}.lab{order:5;flex:1 0 100%;flex-wrap:wrap;margin:4px 0 0;padding:4px 0 0;border-width:1px 0 0}.lab span{flex:1 0 100%;padding-left:8px}.lab button{flex:1}footer button{padding:0 8px}}
 </style>
 <footer><p id="say" role="status">Drag a book to a shelf, or label the shelves first.</p>
 <div class="bar"><button id="shake">Shake it</button><button id="one">Put one back</button><div class="lab" role="group" aria-label="Label shelves by"><span aria-hidden="true">Label <i style="font-style:normal">shelves </i>by</span><button id="col" aria-pressed="false">Colour</button><button id="hgt" aria-pressed="false">Height</button><button id="aut" aria-pressed="false">Author</button></div><button id="orn" aria-expanded="false">Ornaments</button></div></footer>
@@ -4448,6 +4450,7 @@ function putOut(b,x=0,quiet){
   b.fx=spot;b.pos.set(spot,yOf(r)+b.h/2+3,1);b.q.identity();shelve(b,r,rows[r].length);b.mesh.visible=true;chips();if(!quiet){changed();say(b.ti+' is out. '+b.hint)}}
 function putAway(b){detach(b);b.mode='away';b.mesh.visible=false;chips();changed();say(b.ti+' is back in the drawer.')}
 $('orn').onclick=()=>{audio();closeBook();const h=!$('tray').hidden;$('tray').hidden=h;$('orn').setAttribute('aria-expanded',!h);document.body.classList.toggle('tr',!h)};
+$('tray').addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();$('tray').scrollLeft+=e.deltaY*(e.deltaMode?32:1)},{passive:false});
 // warm motes that drift up past the shelves
 const motes=(()=>{const n=110,G=new T3.BufferGeometry(),P1=new Float32Array(n*3),S=new Float32Array(n);for(let i=0;i<n;i++){P1[i*3]=(hash(i+900)-.5)*(CW+5);P1[i*3+1]=hash(i+910)*(TOPY+4);P1[i*3+2]=1.5+hash(i+920)*4.5;S[i]=hash(i+930)}G.setAttribute('position',new T3.BufferAttribute(P1,3));G.setAttribute('s',new T3.BufferAttribute(S,1));const m=new T3.Points(G,new T3.ShaderMaterial({transparent:true,depthWrite:false,blending:T3.AdditiveBlending,toneMapped:false,uniforms:{t:{value:0},k:{value:0},h:{value:800},d:{value:0}},vertexShader:'attribute float s;uniform float t,k,h,d;varying float a;varying float c;void main(){vec3 q=position;float u=t*.011*(.5+s);q.y=mod(q.y+u,'+(TOPY+4).toFixed(1)+');q.x+=sin(t*.012*(.6+s)+s*50.)*.7;q.z+=cos(t*.010+s*31.)*.4;vec4 v=viewMatrix*vec4(q,1.);gl_Position=projectionMatrix*v;gl_PointSize=(.42+s*.55)*h*projectionMatrix[1][1]/-v.z*.5;float in5=smoothstep(s*.45,s*.45+.2,k);a=in5*(.45+.55*sin(t*.045*(.6+s)+s*80.))*smoothstep(0.,1.5,q.y);c=s;}',fragmentShader:'uniform float d;varying float a,c;void main(){float r=length(gl_PointCoord-.5)*2.;float b=max(0.,1.-r);vec3 w=mix(vec3(1.,.70,.30),vec3(1.,.88,.62),c);gl_FragColor=vec4(w,a*(b*b*.55+smoothstep(.26,.10,r)*1.1)*(1.+d));}'}));m.frustumCulled=false;m.visible=false;m.raycast=()=>{};m.userData.air=1;stage.add(m);return m})();
 const cheer=()=>{glad=1;stir=t+500;orns.forEach((b,i)=>{if(b.joy&&b.mode==='shelf')b.wait5=60+i*9})};let poolB=3,glad=0,stir=0;
@@ -4488,6 +4491,7 @@ const narrow5=()=>W<560&&H>430,el=(t,x)=>{const e=document.createElement(t);if(x
 function fillCard(b){const c=$('card');c.replaceChildren();c.hidden=true;if(!narrow5()||!NOTE[b.i])return;if(CAT==='music')b.songs.forEach((q,i)=>{const n=b.songs.length<2?'':PICK.f==='cd'?'Disc '+(i+1):'Side '+'ABCDEFGH'[i];if(n)c.append(el('h3',n));const o=el('ol');q.forEach(t=>o.append(el('li',t)));c.append(o)});else c.append(el('p',NOTE[b.i]));c.scrollTop=0}
 // a favourite turns up in every new mix
 const fav5=b=>{const on=faves.has(b.key),e=$('fv');e.setAttribute('aria-pressed',on);e.setAttribute('aria-label','Favourite');e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9Z"/></svg>'+(on?'Favourite':'Add to favourites');
+  if(!on||!e.style.minWidth){e.style.minWidth='';const w=e.offsetWidth,q=$('cx').offsetWidth;if(w)e.parentNode.style.setProperty('--mid',(q-w)/2+'px')}
   e.onclick=()=>{on?faves.delete(b.key):faves.add(b.key);keepFaves();fav5(b);say(on?b.ti+' is no longer a favourite.':b.ti+' will be in every new mix.')}};
 function openBook(b){
   if(b.o){b.tap?b.tap(b):b.hop=1;return}whole();
@@ -5179,7 +5183,7 @@ async function start(d){if(PICK.fresh)d=keep5();
   await Promise.race([Promise.all(['700 20px "Cormorant Garamond"','700 20px "Libre Baskerville"','700 20px Oswald','700 20px "Barlow Condensed"','700 20px Yrsa','700 20px "Playfair Display"','700 20px Antonio','500 20px Fraunces'].map(q=>document.fonts.load(q,'Aaë'))).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
   garOn=d?.gar!==false;setLamp(d?.dim!==true);gl4=lampOn?1:0;
   const tick=ms=>new Promise(r=>setTimeout(r,ms)),busy=[document.querySelector('header'),document.querySelector('footer'),cv];for(const e of busy)e.inert=true;
-  const k=innerWidth<600?1.6:1.9;for(const b of books){b.k=k;build(b);if(b.i%2){__loadTo(.03+.4*(b.i+1)/N,`${b.i+1} of ${N}`);await tick(0)}}
+  const k=innerWidth<600?1.6:1.9;for(const b of books){b.k=k;build(b);if(b.i%2){__loadTo(.03+.4*(b.i+1)/N,`Making ${b.i+1} of ${N}`);await tick(0)}}
   await thumbs(tick);for(const b of books){const m=b.mesh?.material?.map;if(m)ren.initTexture(m);if(b.i%10===9){__loadTo(.75+.12*(b.i+1)/N,'Lighting the room');await tick(0)}}
   const seenB=new Set(),fresh=d?.v!==2,mix=[...books].sort((a,b)=>hash(a.i+5)-hash(b.s+5));
   const load=(i,r)=>{for(const q of r||[]){const b=byId(q);if(b&&!seenB.has(q)&&(b.o||i<TOP)&&(i===TOP||room4(b,i))){if(i===TOP&&rows[TOP].some(o=>Math.abs(o.fx-b.fx)<(o.t+b.t)/2-.03)){clash.push(b);seenB.add(q);continue}seenB.add(q);rows[i].push(b);b.row=i;if(b.o){b.mode='shelf';b.mesh.visible=true}}}};

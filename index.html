@@ -2665,9 +2665,14 @@ function jacket(b,k){
 
 /* ---------- three.js stage ---------- */
 let ren;
-const lean9=matchMedia('(pointer:coarse)').matches||navigator.deviceMemory<=4,dots9=()=>Math.min(lite?1.25:2,devicePixelRatio||1,lean9?Math.max(1,Math.sqrt(2e6/(W*H))):9);
+const lean9=matchMedia('(pointer:coarse)').matches||navigator.deviceMemory<=4,dots9=()=>Math.min(lite?(lean9?2:1.25):2,devicePixelRatio||1,lean9?Math.max(1,Math.sqrt(1.3e6/(W*H))):9);
 cv.style.visibility='hidden'; // ornament portraits and warm-up pictures are drawn here while loading; shown once the shelf is ready
-try{ren=new T3.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){$('load').textContent='This browser can’t show 3D here. The earlier version of the bookshelf will still work.';throw e}
+// how often a browser has dropped the picture here lately: [times, when]
+const HURT='anxiety-shelf-dropped',hurt9=(()=>{try{const q=JSON.parse(localStorage.getItem(HURT));return q&&Date.now()-q[1]<30*864e5?q:[0,0]}catch(e){return[0,0]}})(),stop9=(a,b)=>{const l=$('load');l.classList.add('stop');l.hidden=false;$('loadt').textContent=a;$('loadn').textContent=b;$('loadb').parentNode.hidden=true};
+try{ren=new T3.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){hurt9[0]?(stop9('Your browser has paused 3D','It does this for about two minutes after a 3D page fails. Your shelf is saved, and this page will try again by itself.'),setTimeout(()=>location.reload(),125e3)):stop9('This browser can’t show 3D here','Try another browser, or update this one.');throw e}
+// some graphics chips drop the whole picture when shadows are drawn (Pixel 10, PowerVR): there, and anywhere it has happened twice, do without.
+// ?off=shadow,copy,room and ?on=... switch the parts by hand, for finding faults
+const chip9=(()=>{try{const gl=ren.getContext(),e=gl.getExtension('WEBGL_debug_renderer_info');return String(gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER))}catch(e){return''}})(),frail9=/PowerVR|Imagination/i.test(chip9)||hurt9[0]>1,ask9=k=>(new URLSearchParams(location.search).get(k)||'').split(','),off9=(l=>k=>l[0].includes(k)||frail9&&!l[1].includes(k))([ask9('off'),ask9('on')]);
 ren.outputEncoding=T3.sRGBEncoding;ren.toneMapping=T3.ACESFilmicToneMapping;ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.type=T3.PCFSoftShadowMap;
 {let c=T3.ShaderChunk.lights_fragment_begin;const swap=(a,b)=>{if(!c.includes(a))console.error('no lamp hook',a);c=c.replace(a,b)};
   swap('#if ( NUM_SPOT_LIGHTS > 0 )',`float kSh=1.;
@@ -4612,14 +4617,18 @@ let lampB=null;
 function lampButton(){const e=lampB=document.createElement('button'),z=document.createElement('canvas');e.id='lampb';z.width=z.height=144;on(z,1,()=>{glow(82,66,56,[0,'#ffd98ae0'],[1,'#ffd98a00']);p('M34 122h44q0-10-16-12h-12q-16 2-16 12Z','#b98a3c');l('M56 110V46Q58 26 78 28','#b98a3c',6);p('M50 62Q56 34 82 32Q108 34 116 62Z','#1f6a48');E(83,62,33,5,'#fff0c4')});e.append(z,'Lamp');e.setAttribute('aria-pressed',lampOn);e.onclick=tapLamp;$('tray').prepend(e)}
 /* ---------- framing: always fit the shelf and the table in view ---------- */
 {const b=T3.ShaderLib.background,a='texture2D( t2D, vUv )';if(ren.capabilities.isWebGL2&&b.fragmentShader.includes(a))b.fragmentShader=b.fragmentShader.replace(a,'soft4( t2D, vUv )').replace('void main() {','vec4 soft4(sampler2D t,vec2 u){vec2 z=vec2(textureSize(t,0)),p=u*z-.5,f=fract(p);p-=f;vec2 f2=f*f,f3=f2*f,a=(1.-f)*(1.-f)*(1.-f)/6.,b=(4.-6.*f2+3.*f3)/6.,c=(1.+3.*f+3.*f2-3.*f3)/6.,d=f3/6.,s=a+b,e=c+d,h=p-.5+b/s,k=p+1.5+d/e;h/=z;k/=z;return (texture2D(t,h)*s.x+texture2D(t,vec2(k.x,h.y))*e.x)*s.y+(texture2D(t,vec2(h.x,k.y))*s.x+texture2D(t,k)*e.x)*e.y;}\nvoid main() {')}
-const base=V(),PIT=.4;let lite=false,skyDue=0,skyTex=null,far;
+const base=V(),PIT=.4;let lite=lean9,skyDue=0,skyTex=null,far;
+if(off9('shadow'))for(const l of [key,rim,lampL])Object.defineProperty(l,'castShadow',{get:()=>false,set(){}});
 /* dust in the lamplight */
 const dustN=90,dust=(()=>{const G=new T3.BufferGeometry(),P1=new Float32Array(dustN*3),S=new Float32Array(dustN);for(let i=0;i<dustN;i++){P1[i*3]=(hash(i)-.5)*24;P1[i*3+1]=hash(i+100)*17;P1[i*3+2]=1.6+hash(i+200)*8;S[i]=hash(i+300)}G.setAttribute('position',new T3.BufferAttribute(P1,3));G.setAttribute('s',new T3.BufferAttribute(S,1));
   const m=new T3.Points(G,new T3.ShaderMaterial({transparent:true,depthWrite:false,blending:T3.AdditiveBlending,toneMapped:false,uniforms:{t:{value:0},h:{value:800},g:{value:1},c:{value:new T3.Color('#ffd9a0')}},vertexShader:'attribute float s;uniform float t,h,g;varying float a;void main(){vec3 q=position;q.x+=sin(t*.0031*(.5+s)+s*40.)*1.6;q.y=mod(q.y+t*.0016*(.3+s)+sin(t*.004+s*70.)*.4,17.);q.z+=cos(t*.0027+s*50.)*.9;vec4 v=viewMatrix*vec4(q,1.);gl_Position=projectionMatrix*v;gl_PointSize=(.045+s*.075)*h*projectionMatrix[1][1]/-v.z*.5;float beam=exp(-pow((q.x+q.y*.55-1.)/7.,2.));a=beam*(.12+.4*pow(.5+.5*sin(t*.012*(.4+s)+s*90.),2.))*g;}',fragmentShader:'uniform vec3 c;varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c,a*smoothstep(1.,.1,d));}'}));
   m.raycast=()=>{};m.frustumCulled=false;m.visible=!calm;stage.add(m);return m})();
 /* soft-focus picture of the room, shown behind an open book */
 // the blurred room behind an open book is copied from the finished picture, so no material has to be rebuilt for it
-function snapshot(){const c=ren.domElement,w=c.width,h=c.height;if(!w||!h)return;if(!snap||snap.image.width!==w||snap.image.height!==h){snap?.dispose();snap=new T3.FramebufferTexture(w,h,T3.RGBAFormat);snap.minFilter=T3.LinearMipmapLinearFilter;snap.magFilter=T3.LinearFilter;snap.generateMipmaps=true;veil.material.uniforms.m.value=snap}
+function snapshot(){const c=ren.domElement,w=c.width,h=c.height;if(!w||!h)return;
+  if(off9('copy')){if(!snap||snap.image.width!==w||snap.image.height!==h){snap?.dispose();snap=new T3.CanvasTexture(mk(w,h));snap.minFilter=T3.LinearMipmapLinearFilter;veil.material.uniforms.m.value=snap}
+    const v=[hero.G,veil,vig,dust].map(o=>[o,o.visible]);v.forEach(([o])=>o.visible=false);rend8();const q=snap.image.getContext('2d');q.globalCompositeOperation='copy';q.drawImage(c,0,0);snap.needsUpdate=true;v.forEach(([o,k])=>o.visible=k);veil.material.uniforms.px.value.set(ren.getPixelRatio()/w,ren.getPixelRatio()/h);return}
+  if(!snap||snap.image.width!==w||snap.image.height!==h){snap?.dispose();snap=new T3.FramebufferTexture(w,h,T3.RGBAFormat);snap.minFilter=T3.LinearMipmapLinearFilter;snap.magFilter=T3.LinearFilter;snap.generateMipmaps=true;veil.material.uniforms.m.value=snap}
   const v=[hero.G,veil,vig,dust].map(o=>[o,o.visible]);v.forEach(([o])=>o.visible=false);rend8();ren.copyFramebufferToTexture(new T3.Vector2(0,0),snap);const gl=ren.getContext();ren.state.bindTexture(gl.TEXTURE_2D,ren.properties.get(snap).__webglTexture);gl.generateMipmap(gl.TEXTURE_2D);ren.state.unbindTexture();v.forEach(([o,q])=>o.visible=q);veil.material.uniforms.px.value.set(ren.getPixelRatio()/w,ren.getPixelRatio()/h)}
 function size(){
   const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;W=r.width;H=r.height;
@@ -4704,9 +4713,9 @@ function set7(r,w,h,build){r.setPixelRatio(1);r.setSize(w,h,false);cam7=cam.clon
   const S=new T3.Scene(),L=build(S);
   // metals and glazes need something to reflect
   const E5=new T3.Scene();E5.add(new T3.Mesh(new T3.BoxGeometry(60,40,60),new T3.MeshBasicMaterial({color:SRG(L.env||'#6a5444'),side:T3.BackSide})));for(const [c,k,x,y,z,a,b] of L.glints||[])  {const m=new T3.Mesh(new T3.PlaneGeometry(a,b),B7(c,k,{side:T3.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);E5.add(m)}const pm=new T3.PMREMGenerator(r),en=pm.fromScene(E5,.03);S.environment=en.texture;
-  const sd=new T3.DirectionalLight(SRG(L.sky[0]),L.sky[1]),sh=(l5,n,s)=>{l5.castShadow=true;l5.shadow.mapSize.set(n,n);if(s)Object.assign(l5.shadow.camera,{left:-s,right:s,top:s*.7,bottom:-s*.7,near:10,far:260});l5.shadow.bias=-.0012;l5.shadow.normalBias=.12;S.add(l5);if(l5.target)S.add(l5.target);return l5},ex=Math.min(75,L.reach||62);sh(sd,1024,ex);const T0=V(0,FL+8,ZB+6);sd.target.position.copy(T0);
+  const sd=new T3.DirectionalLight(SRG(L.sky[0]),L.sky[1]),sh=(l5,n,s)=>{l5.castShadow=!off9('room');l5.shadow.mapSize.set(n,n);if(s)Object.assign(l5.shadow.camera,{left:-s,right:s,top:s*.7,bottom:-s*.7,near:10,far:260});l5.shadow.bias=-.0012;l5.shadow.normalBias=.12;S.add(l5);if(l5.target)S.add(l5.target);return l5},ex=Math.min(75,L.reach||62);sh(sd,1024,ex);const T0=V(0,FL+8,ZB+6);sd.target.position.copy(T0);
   const hm=new T3.HemisphereLight(SRG(L.sky[2]||L.sky[0]),SRG(L.sky[3]||'#4a3424'),L.sky[4]??.22);S.add(hm);
-  const ks=(L.keys||[]).map(k=>{if(k.sun){const q=sh(new T3.DirectionalLight(SRG(k.c),k.i),2048,ex+Math.abs(k.to[0]));q.target.position.set(...k.to);return[k,q]}const q=new T3.PointLight(SRG(k.c),k.i,k.d||60,k.f||2);if(k.sh!==0){sh(q,512);q.shadow.camera.near=.3;q.shadow.camera.far=k.d||60;q.shadow.bias=-.004;q.shadow.normalBias=.06}else S.add(q);return[k,q]});
+  const ks=(L.keys||[]).map(k=>{if(k.sun){const q=sh(new T3.DirectionalLight(SRG(k.c),off9('room')?k.i*.12:k.i),2048,ex+Math.abs(k.to[0]));q.target.position.set(...k.to);return[k,q]}const q=new T3.PointLight(SRG(k.c),k.i,k.d||60,k.f||2);if(k.sh!==0){sh(q,512);q.shadow.camera.near=.3;q.shadow.camera.far=k.d||60;q.shadow.bias=-.004;q.shadow.normalBias=.06}else S.add(q);return[k,q]});
   return{S,L,en,pm,sd,ks,T0,w,h}}
 function room7(w,h,build){const {r,sum,fin,o}=gear7();let Q=prep7&&prep7.q;if(!Q||prep7.s!==scene||Q.w!==w||Q.h!==h||prep7.key!==key7(scene)){if(prep7&&prep7.s===scene){if(Q)drop7(Q);prep7=null}Q=set7(r,w,h,build)}else prep7=null;const {S,L,en,pm,sd,ks,T0}=Q;r.setSize(w,h,false);
   const RT=()=>new T3.WebGLRenderTarget(w,h,{type:T3.HalfFloatType,minFilter:T3.LinearFilter,magFilter:T3.LinearFilter,generateMipmaps:false}),A=RT(),B=RT();B.depthBuffer=false;
@@ -5162,16 +5171,17 @@ function draw(){if(hold7)return;UN.aoN.value=aoB*(Z.s>1.7&&!lite&&aoB>8?2:1);
   vig.material.uniforms.a.value=.74*(ROOM5[scene]?.55:1)*(1-.5*(UN.day||0))/Math.pow(Z.s,1.6)*(hero?.4:1);
   for(const b of items)if(b.mode==='fly'||b.hop>0||(b.mode==='loose'&&b.body&&b.body.sleepState!==2)||(b.mode==='shelf'&&(!b.landed||(b.pos.distanceToSquared(b.slot)>1e-5||(b.rest&&!b.o&&b.q.angleTo(b.rest)>.004))))){stir=t+12;break}
   lamps4();dust.material.uniforms.t.value=t;dust.material.uniforms.h.value=ren.domElement.height;
-  if(t<30||held||hero||wob>.01||t<stir){if(aoOn)heights();ren.shadowMap.needsUpdate=true;if(t>=rimDue||t+3>=stir){rim.shadow.needsUpdate=true;rimDue=t+(lite?6:phone?4:2)}if(lampKind&&(t>=lampDue||t+3>=stir)){lampL.shadow.needsUpdate=true;lampDue=t+(lite?6:phone?4:2)}}
+  if(t<30||held||hero||wob>.01||t<stir){const turn9=!lean9||t<30||t+3>=stir?0:++turn7%3+1;if(aoOn&&turn9!==2&&turn9!==3)heights();if(turn9!==1&&turn9!==3)ren.shadowMap.needsUpdate=true;if(t>=rimDue||t+3>=stir){rim.shadow.needsUpdate=true;rimDue=t+(lite?6:phone?4:2)}if(lampKind&&(t>=lampDue||t+3>=stir)){lampL.shadow.needsUpdate=true;lampDue=t+(lite?6:phone?4:2)}}
   if(hero&&(!hero.sn||(hero.age<50&&hero.age%16===0)||Z.goal)){hero.sn=true;snapshot()}
   rend8()}
 if(matchMedia("(pointer:coarse)").matches)aoB=8;
-let aoOn=true,last=0,acc=0,slow=0,seen=0,plain=false,again=false,quick=0;
+if(lean9){aoB=off9('shadow')?24:7;UN.rf.value=0;dust.visible=false;world.solver.iterations=8;key.shadow.mapSize.set(1024,1024)}
+let turn7=0,aoOn=true,last=0,acc=0,slow=0,seen=0,plain=false,again=false,quick=0;
 function frame(n){
-  requestAnimationFrame(frame);if(self.__hold)return;const dt=n-last;if(dt<6.2)return;last=n;acc+=Math.min(lite?34:50,dt);while(acc>=16.6){step();acc-=16.6}if(W){mix8=calm?1:acc/16.6;pace8=Math.min(3,dt/16.6);draw();mix8=pace8=1}
+  requestAnimationFrame(frame);if(self.__hold)return;const dt=n-last;if(dt<(lean9?14:6.2))return;last=n;acc+=Math.min(lite?34:50,dt);while(acc>=16.6){step();acc-=16.6}if(W){mix8=calm?1:acc/16.6;pace8=Math.min(3,dt/16.6);draw();mix8=pace8=1}
   // struggling device: fewer pixels and simpler shadows
   if(lite&&!plain&&dt<400&&++seen>90){slow=slow*.97+dt*.03;if(slow>34){plain=true;aoB=0;aoOn=false;ren.setPixelRatio(1);ren.setSize(W,H,false);stage.traverse(o=>{const m=o.material;if(m&&(m.clearcoat||m.bumpMap)){m.userData.full=[m.clearcoat,m.bumpMap];if(m.clearcoat)m.clearcoat=0;m.bumpMap=null;m.needsUpdate=true}})}}
-  if(lite&&!again&&dt<400){quick=dt<18?quick+1:0;if(quick>150&&matchMedia('(pointer:fine)').matches){again=true;lite=plain=false;aoOn=true;slow=seen=0;UN.rf.value=1;aoB=14;dust.visible=!calm;world.solver.iterations=14;key.shadow.mapSize.set(2048,2048);key.shadow.map?.dispose();key.shadow.map=null;rim.shadow.mapSize.set(rimPx,rimPx);rim.shadow.map?.dispose();rim.shadow.map=null;stage.traverse(o=>{const m=o.material,f=m&&m.userData.full;if(f){if(f[0])m.clearcoat=f[0];m.bumpMap=f[1]||null;m.userData.full=null;m.needsUpdate=true}});light();stir=t+9;size()}}
+  if(lite&&!lean9&&!again&&dt<400){quick=dt<18?quick+1:0;if(quick>150&&matchMedia('(pointer:fine)').matches){again=true;lite=plain=false;aoOn=true;slow=seen=0;UN.rf.value=1;aoB=14;dust.visible=!calm;world.solver.iterations=14;key.shadow.mapSize.set(2048,2048);key.shadow.map?.dispose();key.shadow.map=null;rim.shadow.mapSize.set(rimPx,rimPx);rim.shadow.map?.dispose();rim.shadow.map=null;stage.traverse(o=>{const m=o.material,f=m&&m.userData.full;if(f){if(f[0])m.clearcoat=f[0];m.bumpMap=f[1]||null;m.userData.full=null;m.needsUpdate=true}});light();stir=t+9;size()}}
   if(!lite&&dt<400&&++seen>60){slow=slow*.97+dt*.03;if(slow>30){lite=true;UN.rf.value=0;aoB=7;dust.visible=false;slow=0;seen=0;stir=t+9;world.solver.iterations=8;key.shadow.mapSize.set(1024,1024);key.shadow.map?.dispose();key.shadow.map=null;rim.shadow.mapSize.set(1024,1024);rim.shadow.map?.dispose();rim.shadow.map=null;rim.shadow.needsUpdate=true;size()}}}
 
 /* ---------- start ---------- */
@@ -5185,6 +5195,8 @@ async function thumbs(tick){ // little portraits for the tray
   lampButton();
   {const e=document.createElement('button'),z=document.createElement('canvas');e.id='gar';e.append(z,'');const set=v=>{garOn=v;showGar();e.setAttribute('aria-pressed',v)};e.onclick=()=>{audio();set(!garOn);sfx('switch',{g:.7});say(garOn?'The decorations are up.':'The decorations are packed away.');stir=t+4;save()};set(garOn);$('tray').prepend(e);gar8();tile8()}}
 cv.addEventListener('webglcontextrestored',()=>location.reload());
+cv.addEventListener('webglcontextlost',()=>{if(self.__shelf)save();if(document.hidden)return;try{localStorage.setItem(HURT,JSON.stringify([hurt9[0]+1,Date.now()]))}catch(e){}
+  cv.style.visibility='hidden';stop9('The picture stopped','Your shelf is saved. Bringing it back…');setTimeout(()=>{if(!document.hidden)location.reload()},5000)});
 async function start(d){if(PICK.fresh)d=keep5();
   if(d&&!PICK.fresh&&(d.pick?d.pick.f!==PICK.f||d.pick.n!==PICK.n:KEY!==KEY0))d=null;
   document.querySelector('h1').textContent=FM.shelf;if(MEDIA)document.getElementById('cx').textContent='Close the '+FM.one;if(MEDIA){cv.setAttribute('aria-label','A 3D wooden shelf of '+FM.one+'s, with a pile of loose ones on the table in front');say('Drag a book to a shelf, or label the shelves first.')}
